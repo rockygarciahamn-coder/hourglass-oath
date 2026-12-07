@@ -981,11 +981,11 @@ G.input = (function () {
     { id: 'l11', stage: 18, t: 'Hymn of the Salamander', b: 'Sing to the Salamander, gold upon the dune! He was here before the sun and he will be here soon! (Every salamander knows only this verse, and sings it constantly.)' },
     { id: 'l12', stage: 21, t: 'Catacomb Epitaph', b: 'HERE LIES SER ALDRIC, WHO MEANT TO WRITE HIS MEMOIRS. Under it, scratched in a different hand: "Here also lies the first draft, unfinished."' },
     { id: 'l13', stage: 24, t: 'Halvane\'s Confession', b: 'I knew him before he was the Hollow King. Prince Aldous Morrow, an Hourwarden like the girl. He turned the glass every dawn for forty years. One morning he simply... did not get up. He said: "it can wait." Nothing has waited for us since.' },
-    { id: 'l14', stage: 27, t: 'Wren\'s Letter, Burned', b: 'I can hear you now. Every time you keep the Vigil, the sand here glows a little brighter, and he flinches. He hates it. Keep going. Do not stop for him. Do not stop for me. — W.' },
+    { id: 'l14', stage: 27, t: 'Wren\'s Letter, Burned', b: 'I can hear you now. Every time you keep the Vigil, the sand here glows a little brighter, and he flinches. He hates it. He wears the Heartsand in a little glass on a chain. He says if he ever loses, he will smash it and take all of time down with him. Keep going. Do not stop for him. Do not stop for me. — W.' },
     { id: 'l15', stage: 28, t: 'Morrow\'s Decree', b: 'By the will of the Hollow Crown: All tasks are postponed. All promises are deferred. All deadlines are dissolved. Rest, my people, rest. Tomorrow will take care of everything. Tomorrow will never come.' }
   ];
   G.ENDING = [
-    { t: 'The Crown Breaks', b: 'Morrow falls, and the Hollow Crown cracks like old glass. The Heartsand drifts down into your hands, warm as a candle.' },
+    { t: 'The Crown Breaks', b: 'Morrow smashed the Heartsand Glass to drag all of time down with him. But the spilled sand still held every hour you kept. It flowed back together, the cracks in the sky closed, and the mended glass drifted into your hands, warm as a candle.' },
     { t: 'Wren', b: 'Your sister is sitting on the throne steps, furious and alive. "You took your time," she says, then hugs you so hard your armour creaks.' },
     { t: 'Dawn over Vesperhold', b: 'Together you climb the bell-tower and turn the Great Hourglass. Golden sand pours down, and across Aurelmoor, a hundred thousand people suddenly remember what they meant to do today.' },
     { t: 'The Vigil Continues', b: 'Morrow will return someday. "Later" always does. But now the realm has a Vigilant, and the Vigilant knows the secret: you beat tomorrow by keeping today.' }
@@ -5345,7 +5345,9 @@ G.BG_PAINTED = G.BG_PAINTED || {};
 </script>
 <script>
 /* Hourglass Oath — the Last Hour: the final battle's world-ending finale.
-   When Morrow is nearly beaten the world starts to end: the sky splits, pieces of every land you crossed
+   When Morrow is nearly beaten he pulls out the Heartsand Glass (the hourglass holding the first grain of time)
+   and smashes it: "If I cannot have tomorrow... NO ONE WILL!" With the Heartsand broken, time comes apart and the
+   corruption spreads: the sky splits, the ground cracks, sand drains upward, pieces of every land you crossed
    float up, and everyone you met on the way comes together. The other three heroes run in to fight beside
    you, the spirits of the guardians you freed strike from the sky, and every blow fills the Oath. When it is
    full, everyone unleashes one last combined attack. Afterwards the world mends at dawn. */
@@ -5367,11 +5369,10 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     b.state = 'phase'; b.t = 99; b.invuln = true; b.mv = null; b.hidden = false; b.fade = 0;
     GM.projs.forEach(p => { if (p.team === 'e') p.dead = true; });
     GM.hazards.length = 0; GM.beamTele = null; GM.slamTele = null;
-    GM.slow = { t: 1.6, k: 0.2 };
-    FX.flash('#ffffff', 0.5); FX.shake(12, 1.6); FX.impact(4); G.sfx('roar'); G.sfx('boom'); G.sfx('bell');
-    G.bossSay(b, 'If I cannot have tomorrow... NO ONE WILL!', 3);
-    G.banner('THE LAST HOUR', 'The world is ending', 2.6);
-    P.vx = Math.sign(P.x - b.x || 1) * 220; P.vy = -150; P.onGround = false;
+    GM.slow = { t: 0.8, k: 0.3 };
+    FX.flash('#c872ff', 0.3); FX.shake(5, 0.8); G.sfx('roar'); G.sfx('bell');
+    G.bossSay(b, 'Enough! You want your tomorrow?', 1.9);
+    P.vx = Math.sign(P.x - b.x || 1) * 160; P.vy = -110; P.onGround = false;
     // the guardians you freed, as spirits in the sky (up to 12, spread across the journey)
     const freed = G.BOSSES.filter(B => B.stage < 29);
     const pick = []; const n = Math.min(12, freed.length);
@@ -5387,10 +5388,62 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       const side = i === 1 ? 1 : -1, fromX = GM.cam.x + (side < 0 ? -30 : VW + 30);
       return { cls, art: G.heroArt(cls), x: fromX, z: GM.L.z0 + 18 + i * 20, jy: 0, vx: 0, vz: 0, vy: 0, animT: rnd(0, 1), onGround: true, face: side < 0 ? 1 : -1, cd: 1.2 + i * 0.45, arrived: false, slot: side, dead: false, atk: null, hurtT: 0, dashT: 0, guard: false };
     });
-    F = { b, t: 0, meter: 0, ready: false, readyT: 0, blow: null, allies, spirits, bolts: [], A, said: {} };
-    GM.worldEnd = { t: 0, dawn: 0 };
+    F = { b, t: -SMASH, meter: 0, ready: false, readyT: 0, blow: null, allies, spirits, bolts: [], A, said: {}, shards: [], fissures: [], tickT: 0, reformT: -1 };
     G.music.play('boss_morrow2');
   };
+  const SMASH = 2.8; // seconds from drawing the glass to smashing it
+
+  /* ---------- the Heartsand Glass: raised, cracking, then smashed ---------- */
+  const glassPos = (b, u) => { // world position: held out in front of Morrow, lifted high just before the smash
+    const lift = Math.min(1, u / 0.8), high = Math.max(0, Math.min(1, (u - 1.6) / 1.0));
+    return { x: b.x + b.face * (b.w * 0.45 + 10), y: b.y - b.h * (0.45 + 0.25 * lift + 0.3 * high) - Math.sin(u * 3) * 1.5 };
+  };
+  function glassUpdate(b, dt) {
+    const u = F.t + SMASH;
+    if (u > 1.3 && !F.said.noTomorrow) { F.said.noTomorrow = 1; G.bossSay(b, 'If I cannot have tomorrow... NO ONE WILL!', 1.45); }
+    if (u > 1.0) { // the clock inside races faster and faster
+      F.tickT -= dt; if (F.tickT <= 0) { F.tickT = Math.max(0.07, 0.38 - (u - 1) * 0.2); G.sfx('tick', 0.6); }
+      FX.shake(1 + (u - 1) * 1.6, 0.1);
+    }
+    if (Math.random() < 0.5) { const g = glassPos(b, u); FX.add({ kind: 'pix', col: Math.random() < 0.7 ? '#ffd24a' : '#fff0a0', x: g.x + rnd(-14, 14), y: g.y + rnd(-14, 14), vx: 0, vy: 0, life: 0.5, size: 1, add: true, grav: 0, drag: 0 }); }
+  }
+  function smash(b) { // the Heartsand Glass breaks and time starts to come apart
+    const P = GM.P, g = glassPos(b, SMASH);
+    F.said.smashed = 1; F.smashAt = { x: g.x, y: g.y, z: b.z };
+    GM.slow = { t: 1.6, k: 0.2 };
+    FX.flash('#ffffff', 0.6); FX.shake(14, 1.8); FX.impact(5); G.sfx('boom'); G.sfx('ice'); G.sfx('bell'); G.sfx('roar', 0.7);
+    G.banner('THE LAST HOUR', 'Morrow broke the Hourglass. Time is falling apart!', 3.2);
+    for (let i = 0; i < 26; i++) { const a = rnd(0, TAU), s = rnd(70, 230); F.shards.push({ x: g.x, y: g.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 90, rot: rnd(0, TAU), vr: rnd(-14, 14), s: rnd(2, 4.5), t: 0, life: rnd(0.9, 1.6) }); }
+    FX.burst(g.x, g.y, 70, { ramp: 'gold', speed: 260, life: 0.9, grav: -40, drag: 1.5 });
+    FX.burst(g.x, g.y, 30, { ramp: 'void', speed: 180, life: 0.8, grav: 0, drag: 2 });
+    FX.streaks(g.x, g.y, 18, '#ffffff', 10);
+    for (let k = 0; k < 3; k++) FX.ring(g.x, g.y, 4, 70 + k * 60, k % 2 ? '#c872ff' : '#ffd24a', 0.5 + k * 0.2, 2);
+    // cracks race out across the ground from where the sand spilled
+    const r = G.rng(GM.stage * 7 + 3);
+    for (let i = 0; i < 9; i++) { let a = i / 9 * TAU + r() * 0.5, x = 0, z = 0; const pts = [[0, 0]]; for (let j = 0; j < 7; j++) { a += (r() - 0.5) * 0.9; x += Math.cos(a) * (16 + r() * 18); z += Math.sin(a) * (5 + r() * 6); pts.push([x, z]); } F.fissures.push({ x0: b.x, z0: b.z, pts, delay: r() * 0.5 }); }
+    P.vx = Math.sign(P.x - b.x || 1) * 220; P.vy = -150; P.onGround = false;
+    GM.worldEnd = { t: 0, dawn: 0 };
+  }
+  function drawGlass(ctx, x, y, crack, alpha, t) { // a small pixel hourglass: gold frame, glass bulbs, glowing sand
+    x = Math.round(x); y = Math.round(y);
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = 'lighter'; const gl = FX.glowSprite(crack > 0.6 ? '#ffffff' : '#ffd24a', 22 + crack * 14); ctx.globalAlpha = alpha * (0.45 + 0.2 * Math.sin(t * 10)); ctx.drawImage(gl, x - gl.width / 2, y - gl.height / 2); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = alpha;
+    const px = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x + a, y + b, w, h); };
+    for (let dy = -8; dy <= 8; dy++) { const hw = 1 + Math.round(Math.abs(dy) / 8 * 4); px(-hw - 1, dy, hw * 2 + 3, 1, '#12081e'); px(-hw, dy, hw * 2 + 1, 1, '#3a2a6a'); px(-hw, dy, 1, 1, '#a8e4ff'); }
+    for (let dy = -6; dy <= -1; dy++) { const hw = Math.round(Math.abs(dy) / 8 * 4); px(-hw, dy, hw * 2 + 1, 1, dy === -6 ? '#fff0a0' : '#ffd24a'); } // sand in the top bulb
+    for (let dy = 5; dy <= 8; dy++) { const hw = Math.round(Math.abs(dy) / 8 * 4) - (dy === 5 ? 2 : 0); if (hw >= 0) px(-hw, dy, hw * 2 + 1, 1, '#e8a42a'); }
+    if (Math.floor(t * 12) % 2 === 0) px(0, 0, 1, 5, '#fff0a0'); // the falling stream
+    px(-6, -11, 13, 3, '#12081e'); px(-5, -10, 11, 1, '#ffd24a'); px(-5, -9, 11, 1, '#b0701a');
+    px(-6, 9, 13, 3, '#12081e'); px(-5, 9, 11, 1, '#ffd24a'); px(-5, 10, 11, 1, '#b0701a');
+    px(-6, -8, 1, 17, '#6a3e12'); px(6, -8, 1, 17, '#6a3e12'); px(-6, -8, 1, 1, '#ffd24a'); px(6, -8, 1, 1, '#ffd24a');
+    if (crack > 0) { // white cracks spreading over the glass
+      ctx.globalCompositeOperation = 'lighter';
+      const C = [[-1, -4, -4, -7, -3, -2], [1, 2, 4, 5, 2, 7], [0, -2, 3, -5, 4, -1], [-1, 3, -4, 5, -3, 7]];
+      for (let i = 0; i < C.length; i++) { const c = C[i], k = Math.max(0, Math.min(1, crack * C.length - i)); if (k <= 0) continue; line(ctx, x + c[0], y + c[1], x + c[0] + (c[2] - c[0]) * k, y + c[1] + (c[3] - c[1]) * k, '#ffffff', 1); if (k > 0.6) line(ctx, x + c[2], y + c[3], x + c[4], y + c[5], '#e8bcff', 1); }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.restore();
+  }
   G.finaleActive = () => !!F;
 
   /* ---------- the Oath meter ---------- */
@@ -5409,7 +5462,17 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (!F || F.b !== b) return false;
     F.t += dt;
     const P = GM.P, c = center(b);
-    // allies: run in, then keep their distance and fire
+    if (!F.said.smashed) { // Morrow holds up the Heartsand Glass while it cracks
+      b.vx *= 0.8; b.vz *= 0.8; b.glow = 1; b.face = Math.sign(P.x - b.x) || b.face;
+      if (F.t < 0) { glassUpdate(b, dt); return true; }
+      smash(b);
+    }
+    // time drains out of the broken world: sand and shadow rise from the ground
+    if (!(F.blow && F.blow.done) && Math.random() < 0.7) {
+      const x = GM.cam.x + rnd(0, VW), z = rnd(GM.L.z0, GM.L.z1);
+      FX.add({ kind: 'pix', col: Math.random() < 0.65 ? '#ffd24a' : '#9a3ae8', x, y: z, vx: rnd(-6, 6), vy: rnd(-50, -25), life: rnd(1.6, 2.8), size: 1, grav: -14, drag: 0.2, add: Math.random() < 0.6 });
+    }
+    // allies: run in through the cracks, then keep their distance and fire
     for (const a of F.allies) {
       const tx = b.x + a.slot * (90 + F.allies.indexOf(a) * 18), dx = tx - a.x;
       if (Math.abs(dx) > 6) { a.vx = Math.sign(dx) * Math.min(200, Math.abs(dx) * 3); a.face = Math.sign(dx); } else { a.vx = 0; a.face = Math.sign(b.x - a.x) || 1; a.arrived = true; }
@@ -5439,7 +5502,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     F.bolts = F.bolts.filter(k => k.t < k.dur + 0.15);
     // the world-ending opening: Morrow roars while the allies arrive
     if (F.t < 2.6) { b.vx *= 0.8; b.vz *= 0.8; b.glow = 1; if (F.t > 2.4 && b.state === 'phase' && !F.ready) { b.state = 'idle'; b.t = 0.5; b.invuln = false; b.sp *= 0.85; } return F.t < 2.4; }
-    if (F.t > 2.6 && F.t < 2.7 && !F.said.gate) { F.said.gate = 1; G.banner('EVERY GATE ANSWERS', 'Fill the Oath together', 2.4); G.sfx('bell'); }
+    if (F.t > 2.6 && F.t < 2.7 && !F.said.gate) { F.said.gate = 1; G.banner('EVERY GATE ANSWERS', 'The spilled sand wakes everyone. Fill the Oath!', 2.8); G.sfx('bell'); }
     // the Final Oath: wait for the hero's attack, then everyone strikes at once
     if (F.ready && !F.blow) {
       F.readyT += dt; b.vx *= 0.8; b.vz *= 0.8; b.glow = 1;
@@ -5464,6 +5527,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       G.killEnemy(b);
       for (const a of F.allies) a.cheer = true;
       GM.worldEnd.dawnAt = GM.worldEnd.t + 3.2; // the world mends once the white light fades
+      F.reform = { x: b.x, y: b.y - b.h * 0.5 }; F.reformT = -2.4; // the glass mends as the light fades
     }
   }
 
@@ -5517,6 +5581,24 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     }
   };
 
+  /* ---------- drawing: cracks of broken time across the floor ---------- */
+  G.drawFinaleFloor = function (ctx, cx, cy) {
+    if (!F || !F.fissures.length) return;
+    const dawn = GM.worldEnd && GM.worldEnd.dawnAt != null ? Math.min(1, Math.max(0, (GM.worldEnd.t - GM.worldEnd.dawnAt) / 2.5)) : 0;
+    if (dawn >= 1) return;
+    ctx.save();
+    for (const f of F.fissures) {
+      const grow = Math.max(0, Math.min(1, ((f.age || 0) - f.delay) / 1.6)); if (grow <= 0) continue;
+      const n = Math.max(1, Math.round(grow * (f.pts.length - 1)));
+      for (let j = 1; j <= n; j++) {
+        const [x0, z0] = f.pts[j - 1], [x1, z1] = f.pts[j], X0 = f.x0 + x0 - cx, Y0 = f.z0 + z0 - cy, X1 = f.x0 + x1 - cx, Y1 = f.z0 + z1 - cy;
+        ctx.globalAlpha = 0.9 * (1 - dawn); line(ctx, X0, Y0 + 1, X1, Y1 + 1, '#0c0318', 3);
+        ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.55 + 0.35 * Math.sin(GM.time * 5 + j)) * (1 - dawn); line(ctx, X0, Y0, X1, Y1, j % 3 ? '#9a3ae8' : '#ffd24a', 1); ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    ctx.restore();
+  };
+
   /* ---------- drawing: the allies stand in the lane ---------- */
   G.finaleActors = () => (F ? F.allies : []);
   G.drawFinaleActor = function (ctx, a, cx, cy) {
@@ -5535,6 +5617,29 @@ G.BG_PAINTED = G.BG_PAINTED || {};
   G.drawFinaleFx = function (ctx, cx, cy) {
     if (!F) return;
     const b = F.b, c = center(b), bx = c.x - cx, by = c.y - cy;
+    // the Heartsand Glass in Morrow's hand, cracking
+    if (!F.said.smashed) { const u = F.t + SMASH, g = glassPos(b, u); drawGlass(ctx, g.x - cx + (u > 1.6 ? rnd(-1, 1) : 0), g.y - cy, Math.max(0, (u - 1.0) / (SMASH - 1.0)), Math.min(1, u / 0.3), GM.time); }
+    // flying shards of glass
+    for (const s of F.shards) {
+      const x = s.x - cx, y = s.y - cy, a = Math.max(0, 1 - s.t / s.life);
+      ctx.globalAlpha = a; ctx.fillStyle = '#e0f6ff'; ctx.beginPath(); ctx.moveTo(x + Math.cos(s.rot) * s.s, y + Math.sin(s.rot) * s.s); ctx.lineTo(x + Math.cos(s.rot + 2.3) * s.s * 0.6, y + Math.sin(s.rot + 2.3) * s.s * 0.6); ctx.lineTo(x + Math.cos(s.rot + 4) * s.s * 0.8, y + Math.sin(s.rot + 4) * s.s * 0.8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
+    }
+    ctx.globalAlpha = 1;
+    // the corruption creeps in from the edges of the world (it pulls back as the Oath fills, and burns away at dawn)
+    const W = GM.worldEnd;
+    if (W && !(F.blow && F.blow.done)) {
+      const k = Math.min(1, W.t / 4) * (1 - F.meter * 0.55) * (F.blow ? Math.max(0, 1 - F.blow.t / 1.2) : 1), T = GM.time;
+      if (k > 0.01) {
+        const edge = (n, len, at) => { for (let i = 0; i < n; i++) { const l = Math.max(0, Math.round(len * (0.35 + 0.65 * Math.abs(Math.sin(i * 1.37 + T * 0.9) * Math.sin(i * 0.53 - T * 0.4))))); at(i, l); } };
+        ctx.globalAlpha = 0.88;
+        edge(VW / 3, 30 * k, (i, l) => { ctx.fillStyle = '#0c0318'; ctx.fillRect(i * 3, 0, 3, l); ctx.fillRect(i * 3, VH - Math.round(l * 0.7), 3, Math.round(l * 0.7)); ctx.fillStyle = '#9a3ae8'; ctx.fillRect(i * 3, l, 3, 1); ctx.fillRect(i * 3, VH - Math.round(l * 0.7) - 1, 3, 1); });
+        edge(VH / 3, 26 * k, (i, l) => { ctx.fillStyle = '#0c0318'; ctx.fillRect(0, i * 3, l, 3); ctx.fillRect(VW - l, i * 3, l, 3); ctx.fillStyle = '#9a3ae8'; ctx.fillRect(l, i * 3, 1, 3); ctx.fillRect(VW - l - 1, i * 3, 1, 3); });
+        ctx.globalAlpha = 1;
+      }
+    }
+    // after the fall: the mended glass drifts to the hero
+    if (F.reform && F.reformT > 0 && !F.reform.home) { const R = F.reform, t = F.reformT; drawGlass(ctx, (R.cx == null ? R.x : R.cx) - cx, (R.cy == null ? R.y : R.cy) - cy, 0, Math.min(1, Math.max(0, (t - 0.9) / 0.4)), GM.time); }
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (const k of F.bolts) {
       const f = Math.min(1, k.t / k.dur), x0 = k.spirit ? k.sx : k.x - cx, y0 = k.spirit ? k.sy : k.y - cy;
@@ -5571,7 +5676,20 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (!F) return;
     for (const a of F.allies) a.animT += dt;
     if (F.blow) blowUpdate(dt);
+    for (const s of F.shards) { s.t += dt; s.vy += 260 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt; }
+    F.shards = F.shards.filter(s => s.t < s.life);
+    for (const f of F.fissures) f.age = (f.age || 0) + dt;
+    if (F.reform) { if (F.reformT < 0) F.reformT += dt; else reformUpdate(dt); }
   };
+  // after Morrow falls the spilled sand flows back together, and the mended Heartsand Glass drifts into your hands
+  function reformUpdate(dt) {
+    const R = F.reform, P = GM.P; F.reformT += dt; const t = F.reformT;
+    if (t > 0.2 && t < 1.4 && Math.random() < 0.9) for (let i = 0; i < 2; i++) { const a = rnd(0, TAU), d = rnd(40, 110); FX.add({ kind: 'pix', col: Math.random() < 0.7 ? '#ffd24a' : '#fff0a0', x: R.x + Math.cos(a) * d, y: R.y + Math.sin(a) * d * 0.6, vx: -Math.cos(a) * d * 1.1, vy: -Math.sin(a) * d * 0.66, life: 0.9, size: 1, grav: 0, drag: 0, add: true }); }
+    if (t > 1.2 && !R.whole) { R.whole = true; FX.ring(R.x, R.y, 2, 40, '#ffd24a', 0.5, 2); FX.flash('#ffd24a', 0.2); G.sfx('bell', 0.8); }
+    const k = Math.max(0, Math.min(1, (t - 1.6) / 1.8)), e = k * k * (3 - 2 * k);
+    R.cx = R.x + (P.x - R.x) * e; R.cy = R.y + (P.y - 34 - R.y) * e - Math.sin(e * Math.PI) * 26;
+    if (k >= 1 && !R.home) { R.home = true; FX.ring(P.x, P.y - 30, 2, 30, '#fff0a0', 0.5, 2); FX.burst(P.x, P.y - 30, 20, { ramp: 'gold', speed: 90, grav: -20 }); FX.num(G.clamp(P.x, GM.cam.x + 64, GM.cam.x + VW - 64), P.y - 52, 'The Heartsand is whole', { col: '#ffe27a', life: 2.2 }); G.sfx('gem', 0.8); }
+  }
   // clean up when a run ends (death, quit or victory)
   G.finaleReset = function () { F = null; GM.worldEnd = null; };
 })();
@@ -6083,6 +6201,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (FX.impactT > 0) { renderImpact(cx, cy, al); hud(); return; }
     G.drawScenery(ctx, L, cx, cy, 'back', GM.time);
     drawHazardsFloor(cx, cy);
+    if (G.drawFinaleFloor) G.drawFinaleFloor(ctx, cx, cy);
     // shadows on the floor
     const P2 = GM.P;
     if (!(P2.dead && GM.slow == null)) shadow(P2.x - cx, P2.z - cy, P2.w + 4, P2.jy);
