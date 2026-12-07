@@ -342,6 +342,7 @@ button.pill { cursor: pointer; }
 .fb-newtab svg { width: 16px; height: 16px; }
 .fb-getapp { margin: 18px 0; padding: 14px 16px; background: #0c2a24; box-shadow: 0 0 0 2px var(--teal); }
 .fb-getapp p { margin: 6px 0 12px; color: var(--dim); }
+.steps { padding-left: 1.3em; line-height: 1.9; } .steps li { margin: 4px 0; }
 .fb-notes { width: min(360px, 42vw); display: flex; flex-direction: column; gap: 8px; padding: 10px; background: #0e2226; box-shadow: -2px 0 0 #1d3d40; }
 .notes-head { display: flex; gap: 6px; }
 .notes-head select { flex: 1; }
@@ -415,6 +416,19 @@ body.touch.ingame .touch-ui { display: flex; position: fixed; left: 0; right: 0;
 .tpad.dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: 56px 56px; gap: 6px; max-width: none; }
 .tpad.dpad .du { grid-column: 2; grid-row: 1; } .tpad.dpad .dl { grid-column: 1; grid-row: 2; } .tpad.dpad .dd { grid-column: 2; grid-row: 2; } .tpad.dpad .dr { grid-column: 3; grid-row: 2; }
 .tb.jump { font-size: 15px; }
+
+/* ---------- credits ---------- */
+.credits-wrap { min-height: 100vh; display: grid; place-items: center; background: #05030a; padding: 12px; }
+.credits { position: absolute; inset: 0; overflow: hidden; pointer-events: none; background: linear-gradient(90deg, rgba(5,3,10,.82) 0 36%, rgba(5,3,10,0) 60%); }
+.credits .roll { position: absolute; left: 4%; width: min(40%, 460px); top: 100%; text-align: center; animation: creditroll 70s linear forwards; color: #f6ead0; text-shadow: 0 2px 0 #000; }
+.credits h2 { font-size: clamp(20px, 2.6vw, 32px); color: var(--gold2); margin: 0 0 8px; }
+.credits h3 { font-size: clamp(15px, 1.7vw, 20px); color: var(--teal); margin: 34px 0 10px; }
+.credits ul { list-style: none; padding: 0; margin: 0; } .credits li { margin: 6px 0; }
+.credits .cr-gates li { display: grid; gap: 1px; } .credits .cr-gates small { color: var(--dim); font-size: 12px; } .credits .cr-gates i { color: #c8b890; font-size: 13px; }
+.credits .end { margin-top: 60px; } .credits .end2 { font: 700 clamp(26px, 3.4vw, 44px) var(--fh); color: var(--gold); margin-top: 26px; }
+.credits-skip { position: absolute; right: 12px; bottom: 12px; }
+@keyframes creditroll { to { top: 0; transform: translateY(-100%); } }
+@media (prefers-reduced-motion: reduce) { .credits .roll { animation-duration: 140s; } }
 
 </style>
 </head>
@@ -3621,6 +3635,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       tile(ctx, sc.clouds[1], cx * 0.18 + t * 6, 0);
       tile(ctx, sc.mid, cx * 0.3, 0);
       tile(ctx, sc.near, cx * 0.55, 0);
+      if (L.stage === 29 && G.drawWorldEnd) G.drawWorldEnd(ctx, cx, cy);
       if (L.stage === 29 && G.drawFinalBackdrop) G.drawFinalBackdrop(ctx, cx, cy);
       const sx = G.clamp(cx, 0, sc.strip.width - VW);
       ctx.drawImage(sc.strip, sx, 0, VW, VH, sx - cx, -cy, VW, VH);
@@ -4227,6 +4242,8 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     FX.num(e.x, e.y - e.h - 2, dmg, { col: crit ? '#ffd24a' : back ? '#ff8a8a' : o.spirit ? '#e8bcff' : '#ffffff', crit });
     if (crit) FX.num(e.x, e.y - e.h - 14, back ? 'BACKSTAB!' : 'CRIT!', { col: '#ffd24a', life: 0.6 });
     else if (back) FX.num(e.x, e.y - e.h - 14, 'BACKSTAB', { col: '#ff8a8a', life: 0.6 });
+    if (e.hpFloor && e.hp < e.hpFloor) e.hp = e.hpFloor;
+    if (e.isBoss && G.finaleHit) G.finaleHit(e, dmg);
     if (e.isBoss) G.bossHurt(e);
     if (e.hp <= 0) G.killEnemy(e);
   };
@@ -4665,7 +4682,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       x: A.x1 - 70, z, jy: -alt, alt, y: z - alt, px: 0, py: 0, vx: 0, vy: 0, vz: 0, w, h, dep: G.clamp(Math.round(w * 0.32), 8, 22), zPad,
       face: -1, hp, maxHp: hp, atk: 9 + stage * 3.1, armor: 0, flying, king: B.tmpl === 'king',
       state: 'intro', t: fin ? 5.4 : 2.8, introDur: fin ? 5.4 : 2.8, mv: null, last: null, p2: false, p3: false, phase: 1, active: false,
-      tier, fin, stage, sp: 1 + tier * 0.32, pspd: 1 + tier * 0.3, combo: fin ? 0.5 : tier * 0.5,
+      tier, fin, stage, hpFloor: fin ? 1 : 0, sp: 1 + tier * 0.32, pspd: 1 + tier * 0.3, combo: fin ? 0.5 : tier * 0.5,
       extra2: fin ? ['sweep', 'nova'] : tier >= 0.55 ? ['nova', 'sweep'] : tier >= 0.2 ? ['nova'] : [],
       extra3: fin ? ['sandfall', 'clockhands', 'sandfall', 'nova'] : ['nova', 'sweep'],
       flash: 0, sq: 1, sqv: 0, animT: 0, trail: [], stagger: 0, stun: 0, hurtT: 0, contactCd: 0, burn: 0, chill: 0, spawnT: 0, shieldT: 0,
@@ -4990,13 +5007,15 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (b.bubble) { b.bubble.t -= dt; if (b.bubble.t <= 0) b.bubble = null; }
     if (b.shieldT > 0) b.shieldT -= dt;
     if (b.dead) { b.deathT += dt; return; }
-    if (b.burn > 0) { b.burn -= dt; b.burnTick = (b.burnTick || 0) - dt; if (Math.random() < dt * 25) FX.flame(b.x + rnd(-b.w / 2, b.w / 2), b.y - rnd(0, b.h), { size: 2, life: 0.4 }); if (b.burnTick <= 0) { b.burnTick = 0.5; const d = Math.max(1, P.d.mAtk * 0.18); b.hp -= d; FX.num(b.x, b.y - b.h, d, { col: '#ff9a3a' }); if (b.hp <= 0) { G.killEnemy(b); return; } } }
+    if (b.burn > 0) { b.burn -= dt; b.burnTick = (b.burnTick || 0) - dt; if (Math.random() < dt * 25) FX.flame(b.x + rnd(-b.w / 2, b.w / 2), b.y - rnd(0, b.h), { size: 2, life: 0.4 }); if (b.burnTick <= 0) { b.burnTick = 0.5; const d = Math.max(1, P.d.mAtk * 0.18); b.hp = Math.max(b.hpFloor || 0, b.hp - d); FX.num(b.x, b.y - b.h, d, { col: '#ff9a3a' }); if (b.hp <= 0) { G.killEnemy(b); return; } } }
     if (b.state === 'intro') {
       const e0 = b.introDur - b.t; b.t -= dt; const e1 = b.introDur - b.t;
       if (b.fin) for (const at of [0.2, 1.1, 2.0]) if (e0 < at && e1 >= at) { G.sfx('bell'); FX.shake(3, 0.3); }
       if (e0 < 0.05 && e1 >= 0.05) G.sfx('roar', b.fin ? 1 : 0.6);
       b.vx = 0; b.vz = 0; physics(b, dt); if (b.t <= 0) { b.state = 'idle'; b.t = 0.6; b.active = true; } return;
     }
+    // the final battle's last hour drives Morrow itself while it needs to
+    if (b.finale && G.finaleUpdate(b, dt)) { physics(b, dt); return; }
     // phase change: the boss is untouchable while it transforms
     if (b.state === 'phase') {
       b.t -= dt; b.vx *= 0.8; b.vz *= 0.8; physics(b, dt); b.glow = 1;
@@ -5051,7 +5070,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
   G.bossHurt = function (b) {
     if (b.hp <= 0 || b.state === 'phase') return;
     const f = b.hp / b.maxHp;
-    if (b.fin) { if (!b.p2 && f < 0.66) phaseUp(b, 2); else if (b.p2 && !b.p3 && f < 0.33) phaseUp(b, 3); }
+    if (b.fin) { if (!b.p2 && f < 0.66) phaseUp(b, 2); else if (b.p2 && !b.p3 && f < 0.33) phaseUp(b, 3); else if (b.p3 && !b.finale && f < 0.14 && G.finaleStart) G.finaleStart(b); }
     else if (!b.p2 && f < 0.5) phaseUp(b, 2);
     else if (b.p2 && !b.p3 && b.stage >= 19 && f < 0.22) phaseUp(b, 3); // Gates 20-29 get a last-stand phase
   };
@@ -5325,6 +5344,240 @@ G.BG_PAINTED = G.BG_PAINTED || {};
 
 </script>
 <script>
+/* Hourglass Oath — the Last Hour: the final battle's world-ending finale.
+   When Morrow is nearly beaten the world starts to end: the sky splits, pieces of every land you crossed
+   float up, and everyone you met on the way comes together. The other three heroes run in to fight beside
+   you, the spirits of the guardians you freed strike from the sky, and every blow fills the Oath. When it is
+   full, everyone unleashes one last combined attack. Afterwards the world mends at dawn. */
+'use strict';
+(function () {
+  const FX = G.fx, GM = G.game, VW = G.W.VW, VH = G.W.VH, TAU = Math.PI * 2;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const COL = { knight: '#ff8a3a', wizard: '#8ad8ff', rogue: '#ff5a5a', summoner: '#c872ff' };
+  const NAMES = { knight: 'The Knight', wizard: 'The Wizard', rogue: 'The Rogue', summoner: 'The Summoner' };
+  let F = null; // the finale in progress (null outside the final fight)
+
+  const line = (ctx, x0, y0, x1, y1, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(Math.round(x0) + 0.5, Math.round(y0) + 0.5); ctx.lineTo(Math.round(x1) + 0.5, Math.round(y1) + 0.5); ctx.stroke(); };
+  const center = b => ({ x: b.x, y: b.y - b.h * 0.55 });
+
+  /* ---------- start: Morrow falls below his last sliver of health ---------- */
+  G.finaleStart = function (b) {
+    const P = GM.P;
+    b.finale = true; b.p4 = true; b.hpFloor = Math.max(1, Math.round(b.maxHp * 0.02)); b.hp = Math.max(b.hp, b.hpFloor);
+    b.state = 'phase'; b.t = 99; b.invuln = true; b.mv = null; b.hidden = false; b.fade = 0;
+    GM.projs.forEach(p => { if (p.team === 'e') p.dead = true; });
+    GM.hazards.length = 0; GM.beamTele = null; GM.slamTele = null;
+    GM.slow = { t: 1.6, k: 0.2 };
+    FX.flash('#ffffff', 0.5); FX.shake(12, 1.6); FX.impact(4); G.sfx('roar'); G.sfx('boom'); G.sfx('bell');
+    G.bossSay(b, 'If I cannot have tomorrow... NO ONE WILL!', 3);
+    G.banner('THE LAST HOUR', 'The world is ending', 2.6);
+    P.vx = Math.sign(P.x - b.x || 1) * 220; P.vy = -150; P.onGround = false;
+    // the guardians you freed, as spirits in the sky (up to 12, spread across the journey)
+    const freed = G.BOSSES.filter(B => B.stage < 29);
+    const pick = []; const n = Math.min(12, freed.length);
+    for (let i = 0; i < n; i++) pick.push(freed[Math.round(i * (freed.length - 1) / Math.max(1, n - 1))]);
+    const spirits = pick.map((B, i) => {
+      let art = null; try { art = G.bossArt(B, P.cls); } catch (e) { art = null; }
+      const a = Math.PI + (i + 0.5) / n * Math.PI; // an arc across the top of the sky
+      return { B, art, hx: VW / 2 + Math.cos(a) * 168, hy: 64 + Math.sin(a) * 46, t: -1.2 - i * 0.12, strikeT: 0 };
+    });
+    // the other three heroes run in from the edges
+    const A = GM.L.arenas ? GM.L.arenas[GM.L.arenas.length - 1] : null;
+    const allies = ['knight', 'wizard', 'rogue', 'summoner'].filter(c => c !== P.cls).map((cls, i) => {
+      const side = i === 1 ? 1 : -1, fromX = GM.cam.x + (side < 0 ? -30 : VW + 30);
+      return { cls, art: G.heroArt(cls), x: fromX, z: GM.L.z0 + 18 + i * 20, jy: 0, vx: 0, vz: 0, vy: 0, animT: rnd(0, 1), onGround: true, face: side < 0 ? 1 : -1, cd: 1.2 + i * 0.45, arrived: false, slot: side, dead: false, atk: null, hurtT: 0, dashT: 0, guard: false };
+    });
+    F = { b, t: 0, meter: 0, ready: false, readyT: 0, blow: null, allies, spirits, bolts: [], A, said: {} };
+    GM.worldEnd = { t: 0, dawn: 0 };
+    G.music.play('boss_morrow2');
+  };
+  G.finaleActive = () => !!F;
+
+  /* ---------- the Oath meter ---------- */
+  function fill(k) { if (!F || F.ready) return; F.meter = Math.min(1, F.meter + k); if (F.meter >= 1) ready(); }
+  function ready() {
+    F.ready = true; F.readyT = 0; const b = F.b;
+    b.state = 'phase'; b.t = 99; b.invuln = true; b.mv = null; b.stagger = 0;
+    GM.projs.forEach(p => { if (p.team === 'e') p.dead = true; }); GM.hazards.length = 0;
+    G.banner('THE FINAL OATH', 'Everyone is with you. Attack!', 3); G.sfx('bell'); G.sfx('levelup', 0.8); FX.flash('#ffd24a', 0.3);
+    G.bossSay(b, 'What... what are you all...?!', 2.4);
+  }
+  G.finaleHit = function (b, dmg) { if (F && b === F.b && !F.ready) fill(0.035 + Math.min(0.03, dmg / b.maxHp * 2)); };
+
+  /* ---------- update: returns true when the finale drives Morrow this frame ---------- */
+  G.finaleUpdate = function (b, dt) {
+    if (!F || F.b !== b) return false;
+    F.t += dt;
+    const P = GM.P, c = center(b);
+    // allies: run in, then keep their distance and fire
+    for (const a of F.allies) {
+      const tx = b.x + a.slot * (90 + F.allies.indexOf(a) * 18), dx = tx - a.x;
+      if (Math.abs(dx) > 6) { a.vx = Math.sign(dx) * Math.min(200, Math.abs(dx) * 3); a.face = Math.sign(dx); } else { a.vx = 0; a.face = Math.sign(b.x - a.x) || 1; a.arrived = true; }
+      a.x += a.vx * dt;
+      if (!a.said && Math.abs(dx) < 40) { a.said = true; FX.num(a.x, a.z - 46, NAMES[a.cls] + ' joins!', { col: COL[a.cls], life: 1.4 }); }
+      if (F.t > 2.2 && !F.blow) {
+        a.cd -= dt;
+        if (a.cd <= 0) { a.cd = F.ready ? 99 : rnd(1.0, 1.6); a.flashT = 0.2; F.bolts.push({ x: a.x, y: a.z - 24, col: COL[a.cls], t: 0, dur: 0.35 }); G.sfx('swing', 0.4); }
+      }
+      if (a.flashT > 0) a.flashT -= dt;
+    }
+    // spirits rise, then dive at Morrow one by one
+    for (const s of F.spirits) s.t += dt;
+    if (F.t > 3 && !F.ready && !F.blow) {
+      F.spiritCd = (F.spiritCd == null ? 0.8 : F.spiritCd) - dt;
+      if (F.spiritCd <= 0) { F.spiritCd = rnd(1.3, 2.0); const s = F.spirits[Math.floor(Math.random() * F.spirits.length)]; if (s) { s.strikeT = 0.45; F.bolts.push({ sx: s.hx, sy: s.hy, col: '#ffe27a', t: 0, dur: 0.45, spirit: s }); if (!F.said[s.B.id]) { F.said[s.B.id] = 1; FX.num(b.x, b.y - b.h - 20, s.B.name + '!', { col: '#ffe27a', life: 1.2 }); } } }
+    }
+    for (const s of F.spirits) if (s.strikeT > 0) s.strikeT -= dt;
+    // bolts land on Morrow
+    for (const k of F.bolts) {
+      k.t += dt;
+      if (!k.hit && k.t >= k.dur) {
+        k.hit = true; FX.burst(c.x + rnd(-8, 8), c.y + rnd(-10, 10), 10, { ramp: 'gold', speed: 140 }); FX.ring(c.x, c.y, 4, 26, k.col, 0.3, 1);
+        b.flash = 0.08; b.hp = Math.max(b.hpFloor, b.hp - b.maxHp * 0.002); fill(k.spirit ? 0.06 : 0.045); G.sfx('hit', 0.35);
+      }
+    }
+    F.bolts = F.bolts.filter(k => k.t < k.dur + 0.15);
+    // the world-ending opening: Morrow roars while the allies arrive
+    if (F.t < 2.6) { b.vx *= 0.8; b.vz *= 0.8; b.glow = 1; if (F.t > 2.4 && b.state === 'phase' && !F.ready) { b.state = 'idle'; b.t = 0.5; b.invuln = false; b.sp *= 0.85; } return F.t < 2.4; }
+    if (F.t > 2.6 && F.t < 2.7 && !F.said.gate) { F.said.gate = 1; G.banner('EVERY GATE ANSWERS', 'Fill the Oath together', 2.4); G.sfx('bell'); }
+    // the Final Oath: wait for the hero's attack, then everyone strikes at once
+    if (F.ready && !F.blow) {
+      F.readyT += dt; b.vx *= 0.8; b.vz *= 0.8; b.glow = 1;
+      if (P.atk || F.readyT > 6) startBlow();
+      return true;
+    }
+    if (F.blow) return true;
+    return false;
+  };
+
+  function startBlow() {
+    F.blow = { t: 0 }; GM.slow = { t: 2.6, k: 0.35 };
+    G.sfx('boom'); G.sfx('bell'); G.sfx('roar', 0.6); FX.shake(8, 2.6);
+    G.banner('', '', 0.1);
+  }
+  function blowUpdate(dt) {
+    const B = F.blow, b = F.b, c = center(b); B.t += dt;
+    if (Math.random() < 0.6) FX.burst(c.x + rnd(-14, 14), c.y + rnd(-20, 20), 6, { ramp: Math.random() < 0.5 ? 'gold' : 'void', speed: 200 });
+    if (B.t > 0.4 && !B.r1) { B.r1 = 1; for (let k = 0; k < 5; k++) FX.ring(c.x, c.y, 6, 80 + k * 40, k % 2 ? '#ffffff' : '#ffd24a', 0.6 + k * 0.15, 3); FX.flash('#ffffff', 0.3); }
+    if (B.t > 2.1 && !B.done) {
+      B.done = true; b.invuln = false; b.hpFloor = 0; b.hp = 0;
+      G.killEnemy(b);
+      for (const a of F.allies) a.cheer = true;
+      GM.worldEnd.dawnAt = GM.worldEnd.t + 3.2; // the world mends once the white light fades
+    }
+  }
+
+  /* ---------- drawing: the sky ---------- */
+  const isles = (() => { const r = G.rng(4242), out = []; for (let i = 0; i < 22; i++) out.push({ bi: i % 10, x: r() * (VW + 80) - 40, w: 10 + Math.floor(r() * 22), sp: 6 + r() * 14, ph: r() * 400, sway: r() * TAU, depth: 0.4 + r() * 0.6 }); return out; })();
+  G.drawWorldEnd = function (ctx, cx, cy) {
+    const W = GM.worldEnd; if (!W) return;
+    const t = W.t, k = Math.min(1, t / 2.2), horizon = GM.L.z0 - cy;
+    const dawn = W.dawnAt != null ? Math.min(1, Math.max(0, (t - W.dawnAt) / 3)) : 0;
+    ctx.save();
+    // the sky tears open into the void (and later warms into dawn)
+    ctx.globalAlpha = 0.7 * k * (1 - dawn); ctx.fillStyle = '#07020f'; ctx.fillRect(0, 0, VW, horizon);
+    ctx.globalCompositeOperation = 'lighter';
+    if (dawn < 1) {
+      ctx.globalAlpha = 0.6 * k * (1 - dawn);
+      for (let i = 0; i < 5; i++) { // great cracks of light across the sky
+        let x = 20 + i * 86, y = 0; ctx.strokeStyle = i % 2 ? '#c872ff' : '#ffd24a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y);
+        for (let j = 0; j < 7; j++) { x += Math.sin(i * 3 + j * 1.7) * 14; y += horizon / 7; ctx.lineTo(Math.round(x) + 0.5, Math.round(y)); } ctx.stroke();
+      }
+      // pillars of light rising from the broken ground
+      for (let i = 0; i < 6; i++) { const px = (i * 71 + 30 - cx * 0.2) % (VW + 40) - 20, a = 0.12 + 0.08 * Math.sin(t * 3 + i); ctx.globalAlpha = a * k * (1 - dawn); ctx.fillStyle = i % 2 ? '#c872ff' : '#ffd24a'; ctx.fillRect(Math.round(px), 0, 3, horizon); ctx.fillRect(Math.round(px) - 2, 0, 1, horizon); }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    // pieces of every land you crossed drift up into the sky (and settle back down at dawn)
+    for (const s of isles) {
+      const B = G.BIOMES[s.bi] || G.BIOMES[0], up = dawn > 0 ? (1 - dawn) : 1;
+      const y = horizon - ((t * s.sp + s.ph) % (horizon + 30)) * up * k + (1 - k) * 30, x = ((s.x - cx * 0.15 * s.depth) % (VW + 60) + VW + 60) % (VW + 60) - 30 + Math.sin(t * 0.7 + s.sway) * 3;
+      ctx.globalAlpha = (0.55 + 0.45 * s.depth) * k * (1 - dawn * 0.9);
+      const gx = Math.round(x), gy = Math.round(y), w = Math.round(s.w * s.depth);
+      ctx.fillStyle = B.ground[3] || '#a06a3a'; ctx.fillRect(gx, gy, w, 2);
+      ctx.fillStyle = B.ground[2] || '#7a4a28'; ctx.fillRect(gx, gy + 2, w, 2);
+      ctx.fillStyle = B.ground[1] || '#55301a'; for (let i = 0; i < w; i++) ctx.fillRect(gx + i, gy + 4, 1, 1 + Math.round(Math.abs(Math.sin(i * 1.9 + s.sway)) * w * 0.35));
+      ctx.fillStyle = B.sky[3] || '#ffd24a'; ctx.globalAlpha *= 0.8; ctx.fillRect(gx, gy, w, 1);
+    }
+    // dawn: a warm sky and a rising sun
+    if (dawn > 0) {
+      ctx.globalAlpha = 0.45 * dawn; const g = ctx.createLinearGradient(0, 0, 0, horizon); g.addColorStop(0, '#3a4a8a'); g.addColorStop(0.6, '#f08a5a'); g.addColorStop(1, '#ffd88a'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, horizon);
+      ctx.globalCompositeOperation = 'lighter'; const sun = FX.glowSprite('#ffd24a', 60); ctx.globalAlpha = 0.6 * dawn; ctx.drawImage(sun, Math.round(VW / 2 - sun.width / 2), Math.round(horizon - 10 - dawn * 20 - sun.height / 2));
+    }
+    ctx.restore();
+    // the guardians' spirits hang in the sky
+    if (F) for (const s of F.spirits) {
+      if (s.t < 0 || !s.art) continue;
+      const fr = G.getFrame(s.art, 'idle', Math.floor(s.t * 4)); if (!fr) continue;
+      const a = Math.min(1, s.t / 0.8) * (F.blow && F.blow.done ? Math.max(0, 1 - (F.blow.t - 2.1) / 1.5) : 1);
+      const sc = Math.min(0.55, 34 / Math.max(fr.h, 1)), y = s.hy + Math.sin(s.t * 1.6 + s.hx) * 3 + (s.strikeT > 0 ? 3 : 0);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const gl = FX.glowSprite('#ffd24a', 18); ctx.globalAlpha = 0.25 * a; ctx.drawImage(gl, Math.round(s.hx - gl.width / 2), Math.round(y - 12 - gl.height / 2));
+      ctx.restore();
+      G.drawFrame(ctx, fr, s.hx, y, { sx: sc, sy: sc, sil: s.strikeT > 0 ? '#ffffff' : '#ffe27a', alpha: 0.55 * a });
+    }
+  };
+
+  /* ---------- drawing: the allies stand in the lane ---------- */
+  G.finaleActors = () => (F ? F.allies : []);
+  G.drawFinaleActor = function (ctx, a, cx, cy) {
+    const fake = a; fake.vx = a.vx; fake.vz = 0; fake.vy = 0;
+    const fr = Math.abs(a.vx) > 20 ? G.heroFrame(fake) : G.getFrame(a.art, a.cheer && G.hasAnim(a.art, 'jump') ? 'jump' : 'idle', Math.floor(a.animT * 7.5));
+    if (!fr) return;
+    const x = a.x - cx, y = a.z + (a.cheer ? -Math.abs(Math.sin(a.animT * 6)) * 6 : 0) - cy;
+    ctx.globalAlpha = 0.4; ctx.fillStyle = '#0a0612'; ctx.fillRect(Math.round(x - 8), Math.round(a.z - cy - 1), 16, 2); ctx.globalAlpha = 1;
+    G.drawFrame(ctx, fr, x, y, { flip: a.face < 0 });
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    G.drawFrame(ctx, fr, x, y, { flip: a.face < 0, sil: COL[a.cls], alpha: a.flashT > 0 ? 0.6 : 0.14 + 0.06 * Math.sin(a.animT * 5) });
+    ctx.restore();
+  };
+
+  /* ---------- drawing: bolts, the Final Oath, and the meter ---------- */
+  G.drawFinaleFx = function (ctx, cx, cy) {
+    if (!F) return;
+    const b = F.b, c = center(b), bx = c.x - cx, by = c.y - cy;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const k of F.bolts) {
+      const f = Math.min(1, k.t / k.dur), x0 = k.spirit ? k.sx : k.x - cx, y0 = k.spirit ? k.sy : k.y - cy;
+      const hx = x0 + (bx - x0) * f, hy = y0 + (by - y0) * f, tx = x0 + (bx - x0) * Math.max(0, f - 0.3), ty = y0 + (by - y0) * Math.max(0, f - 0.3);
+      ctx.globalAlpha = 0.9; line(ctx, tx, ty, hx, hy, k.col, k.spirit ? 3 : 2); line(ctx, tx, ty, hx, hy, '#ffffff', 1);
+    }
+    // the Final Oath: every beam converges on Morrow
+    if (F.blow && !F.blow.done) {
+      const T = F.blow.t, grow = Math.min(1, T / 0.4), P = GM.P, w = 1 + grow * 2 + Math.sin(T * 40) * 0.6;
+      const srcs = F.allies.map(a => [a.x - cx, a.z - 24 - cy, COL[a.cls]]).concat(F.spirits.filter(s => s.t > 0).map(s => [s.hx, s.hy, '#ffe27a']));
+      for (const [x0, y0, col] of srcs) { ctx.globalAlpha = 0.5 * grow; line(ctx, x0, y0, bx, by, col, w + 1); ctx.globalAlpha = 0.9 * grow; line(ctx, x0, y0, bx, by, '#ffffff', 1); }
+      const px = P.x - cx, py = P.y - 22 - cy; // the hero's own beam is the biggest
+      ctx.globalAlpha = 0.55 * grow; line(ctx, px, py, bx, by, '#ffd24a', 9 * grow + 2); ctx.globalAlpha = 0.9 * grow; line(ctx, px, py, bx, by, '#fff6c0', 4 * grow + 1); line(ctx, px, py, bx, by, '#ffffff', 2);
+      const gl = FX.glowSprite('#ffffff', 40 + T * 30); ctx.globalAlpha = Math.min(1, T); ctx.drawImage(gl, Math.round(bx - gl.width / 2), Math.round(by - gl.height / 2));
+    }
+    ctx.restore();
+    if (F.blow && F.blow.t > 1.6 && F.blow.t < 2.6) { ctx.globalAlpha = Math.min(1, (F.blow.t - 1.6) / 0.5) * (F.blow.t > 2.1 ? Math.max(0, 1 - (F.blow.t - 2.1) / 0.5) : 1); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }
+    // the Oath meter
+    if (F.t > 2.4 && !(F.blow && F.blow.done)) {
+      const mw = 150, mx = Math.round((VW - mw) / 2), my = 24;
+      ctx.fillStyle = '#0a0612'; ctx.fillRect(mx - 2, my - 2, mw + 4, 8);
+      ctx.fillStyle = '#3a2a10'; ctx.fillRect(mx, my, mw, 4);
+      const fw = Math.round(mw * F.meter); ctx.fillStyle = F.ready ? (Math.floor(GM.time * 8) % 2 ? '#ffffff' : '#ffd24a') : '#ffd24a'; ctx.fillRect(mx, my, fw, 4);
+      ctx.fillStyle = '#fff6c0'; ctx.fillRect(mx, my, fw, 1);
+      for (let i = 1; i < 4; i++) { ctx.fillStyle = '#0a0612'; ctx.fillRect(mx + Math.round(mw * i / 4), my, 1, 4); }
+      G.text(ctx, 'THE OATH', VW / 2, my - 9, '#ffe27a', { align: 'center' });
+      if (F.ready && !F.blow && Math.floor(GM.time * 3) % 2 === 0) G.text(ctx, 'ATTACK! THE FINAL OATH!', VW / 2, 52, '#ffffff', { align: 'center' });
+    }
+  };
+
+  // runs every frame from the game loop: the world-end clock, the allies' animation and the Final Oath
+  G.finaleTick = function (dt) {
+    if (GM.worldEnd) GM.worldEnd.t += dt;
+    if (!F) return;
+    for (const a of F.allies) a.animT += dt;
+    if (F.blow) blowUpdate(dt);
+  };
+  // clean up when a run ends (death, quit or victory)
+  G.finaleReset = function () { F = null; GM.worldEnd = null; };
+})();
+
+</script>
+<script>
 /* Hourglass Oath — game loop, stage flow (rounds -> boss), camera, rendering, HUD */
 'use strict';
 (function () {
@@ -5382,7 +5635,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
 
   /* ---------- stage lifecycle ---------- */
   G.startStage = function (stage) {
-    FX.clear();
+    FX.clear(); if (G.finaleReset) G.finaleReset();
     const L = G.genLevel(stage); G.renderTerrain(L);
     Object.assign(GM, { L, stage, enemies: [], projs: [], picks: [], props: [], spirits: [], hazards: [], timers: [], boss: null, mark: null, time: 0, hitstop: 0, slow: null, runGold: 0, runXp: 0, kills: 0, over: false, cleared: false, bossStarted: false, banner: null, tint: null, beamTele: null, slamTele: null, elite: null, doorOpen: false, loreFound: [], paused: false, ambAcc: 0, goT: 0 });
     GM.P = G.makePlayer(G.save.hero, L.spawn.x, L.spawn.z);
@@ -5512,6 +5765,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     FX.lights.length = 0; GM.beamTele = null; GM.slamTele = null;
     for (const t of GM.timers) { t.t -= dt; if (t.t <= 0 && !t.done) { t.done = true; t.fn(); } }
     GM.timers = GM.timers.filter(t => !t.done);
+    if (G.finaleTick) G.finaleTick(dt);
     if (!GM.running) return;
     if (G.input.hit('pause') && !GM.over && !GM.cleared) { G.input.endFrame(); G.pauseGame(true); return; }
     if (GM.banner) { GM.banner.t += dt; if (GM.banner.t > GM.banner.dur) GM.banner = null; }
@@ -5845,6 +6099,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     for (const e of GM.enemies) list.push([e.z, 3, e]);
     if (b && !b.gone) list.push([b.z, 3, b]);
     for (const s of GM.spirits) list.push([s.z, 4, s]);
+    for (const a of G.finaleActors()) list.push([a.z, 7, a]);
     list.push([P.z + 0.01, 5, P]);
     for (const p of GM.projs) list.push([p.z + 0.02, 6, p]);
     list.sort((a, c) => a[0] - c[0]);
@@ -5855,6 +6110,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       else if (kind === 3) drawEnemy(o, cx, cy, al);
       else if (kind === 4) drawSpirit(o, cx, cy);
       else if (kind === 5) drawPlayer(cx, cy, al);
+      else if (kind === 7) G.drawFinaleActor(ctx, o, cx, cy);
       else drawProj(o, cx, cy);
     }
     drawBarrier(cx, cy);
@@ -5866,6 +6122,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     G.drawTimeTear(ctx);
     G.drawPhaseFx(ctx, cx, cy, 1 / 60);
     G.drawEndFx(ctx, cx, cy, 1 / 60);
+    G.drawFinaleFx(ctx, cx, cy);
     FX.drawNums(ctx, cx, cy);
     if (GM.boss && GM.boss.bubble && !GM.boss.hidden) bubble(GM.boss, cx, cy);
     if (GM.tint) { ctx.fillStyle = GM.tint.col; ctx.fillRect(0, 0, VW, VH); }
@@ -5980,6 +6237,8 @@ G.BG_PAINTED = G.BG_PAINTED || {};
   let fbOpen = false, offSince = 0, offStruck = false, lastPersist = 0, tickTimer = 0;
   V.fsAvail = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   V.embedOK = null; // learned by probing: can this page frame other sites?
+  // the Hourglass Helper extension marks the page; with it, sites that normally refuse can show inside
+  V.helper = () => document.documentElement.getAttribute('data-hgo-helper') === '1';
 
   V.session = () => F().session;
   V.active = () => !!F().session;
@@ -5999,11 +6258,13 @@ G.BG_PAINTED = G.BG_PAINTED || {};
   }
   V.mode = function () {
     const s = F().session; if (!s) return null;
+    // in Free Play a running Vigil simply freezes: no strikes, no warnings
+    if (G.freePlay && G.freePlay()) { offSince = 0; offStruck = false; return 'drift'; }
     const m = rawMode(s);
     if (m === 'focus' || m === 'trip') { offSince = 0; offStruck = false; return m; }
     if (!offSince) offSince = now();
     if (now() - offSince < GRACE) return 'focus';
-    if (!offStruck) { offStruck = true; s.strikes++; s.log.push([now(), m]); G.sfx && G.sfx('warn', 0.4); V.onStrike && V.onStrike(m, s.strikes); }
+    if (!offStruck) { offStruck = true; s.log.push([now(), m]); } // no strikes: the paused timer is the only cost
     return m;
   };
 
@@ -6132,6 +6393,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (kind === 'yt') {
       if (ytId(input)) return ytPage(ytId(input), input);
       if (!V.eduQuery(input)) return { type: 'sealed', why: 'yt', q: input };
+      if (V.helper()) return framePage('YouTube: ' + input, 'https://www.youtube.com/results?search_query=' + encodeURIComponent(input), 'https://www.youtube.com/results?search_query=' + encodeURIComponent(input));
       return { type: 'trip', name: 'YouTube: ' + input, url: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(input), note: 'YouTube search results cannot be shown inside another page. Stick to learning videos.' };
     }
     if (kind === 'images') return framePage('Google Images: ' + input, 'https://www.google.com/search?igu=1&safe=active&tbm=isch&q=' + encodeURIComponent(input), 'https://www.google.com/search?safe=active&tbm=isch&q=' + encodeURIComponent(input));
@@ -6143,10 +6405,11 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (!domainOK(host)) return { type: 'sealed', why: 'host', host };
     if (ytId(url)) return ytPage(ytId(url), url);
     // Google files open inside as their preview pages (the editors themselves refuse to be shown inside other pages)
-    const gp = V.googlePreview(url); if (gp) return framePage(gp.name, gp.url, url, gp.note);
+    const gp = !V.helper() && V.googlePreview(url); if (gp) return framePage(gp.name, gp.url, url, gp.note);
     if (/(^|\.)youtube\.com$/.test(host) && /results\?search_query=([^&]+)/.test(url)) return V.resolve(decodeURIComponent(RegExp.$1.replace(/\+/g, ' ')), 'yt');
     const site = G.SITES.find(s => s.host === host && s.mode !== 'trip');
     if (EMBEDDABLE.indexOf(host) >= 0 || site) return framePage(host, host === 'www.google.com' && url.indexOf('igu=1') < 0 ? url + (url.indexOf('?') < 0 ? '?' : '&') + 'igu=1' : url, url);
+    if (V.helper()) return framePage(host, url, url);
     return { type: 'trip', name: host, url };
   };
   function framePage(name, frameUrl, tripUrl, note) { return V.embedOK === false ? { type: 'trip', name, url: tripUrl || frameUrl } : { type: 'frame', name, url: frameUrl, tripUrl: tripUrl || frameUrl, note }; }
@@ -6163,10 +6426,10 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     return null;
   };
   // YouTube's player refuses to play inside a page opened from a file on your computer, so there videos are study trips
-  function ytPage(id, orig) { if (location.protocol === 'file:') return { type: 'trip', name: 'YouTube video', url: 'https://www.youtube.com/watch?v=' + id, note: 'YouTube will not play videos inside a page opened from a file, so this video opens as a study trip.' }; return framePage('YouTube video', 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1', 'https://www.youtube.com/watch?v=' + id); }
+  function ytPage(id, orig) { if (V.helper()) return framePage('YouTube video', 'https://www.youtube.com/watch?v=' + id, 'https://www.youtube.com/watch?v=' + id); if (location.protocol === 'file:') return { type: 'trip', name: 'YouTube video', url: 'https://www.youtube.com/watch?v=' + id, note: 'YouTube will not play videos inside a page opened from a file, so this video opens as a study trip.' }; return framePage('YouTube video', 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1', 'https://www.youtube.com/watch?v=' + id); }
   V.sitePage = function (site) {
     if (site.url === 'search:' || site.url === 'images:' || site.url === 'yt:') return { type: 'home', focus: site.url.slice(0, -1) };
-    if (site.mode === 'embed') return framePage(site.name, site.url, site.url);
+    if (site.mode === 'embed' || (V.helper() && V.embedOK !== false)) return framePage(site.name, site.url, site.url);
     return { type: 'trip', name: site.name, url: site.url, site };
   };
 
@@ -6188,7 +6451,10 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (window.top !== window.self) return;
     try {
       const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy';
-      m.content = 'frame-src https://*.google.com https://www.youtube-nocookie.com https://*.wikipedia.org https://*.desmos.com https://*.geogebra.org https://phet.colorado.edu';
+      const hosts = V.helper()
+        ? G.ALLOWED_DOMAINS.concat((G.save.settings.customSites || []).map(c => hostOf(c.url)).filter(Boolean)).map(d => 'https://' + d + ' https://*.' + d).join(' ')
+        : 'https://*.google.com https://www.youtube-nocookie.com https://*.wikipedia.org https://*.desmos.com https://*.geogebra.org https://phet.colorado.edu';
+      m.content = 'frame-src ' + hosts;
       document.head.appendChild(m);
     } catch (e) { /* ignore */ }
   };
@@ -6371,6 +6637,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       '<form class="fb-search" data-form="search"><input class="fb-q" placeholder="' + esc(ph) + '" aria-label="Search"><button class="btn">Search</button></form>' +
       groups +
       (V.embedOK === false ? '<div class="fb-getapp"><b>Links open in separate tabs here.</b><p>Claude\'s page viewer blocks websites inside pages. The website version has a real browser inside it, with tabs. Bring your hero with a save code (Settings, Save).</p><div class="row"><a class="btn" href="' + G.SITE_URL + '" target="_blank" rel="noopener noreferrer">Open the website version</a><button class="btn ghost" data-act="getapp">Download the app file</button></div></div>' : '') +
+      (wantsHelper() ? '<div class="fb-getapp"><b>Classroom, Docs and YouTube open as trips right now.</b><p>Get the Hourglass Helper and they open inside the app too.</p><button class="btn" data-act="helper">Get the Hourglass Helper</button></div>' : '') +
       '<p class="fb-honest">The Focus Browser only sees this page: whether it is visible, focused and fullscreen, and which study trips you start from here. It never looks at your other tabs, apps or computer.</p>' +
       '</div>';
   }
@@ -6389,7 +6656,8 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       const why = app ? 'Claude\'s page viewer does not let any website show inside it, so here ' + esc(p.name) + ' can only open in a separate browser tab.'
         : p.note ? esc(p.note) : esc(p.name) + ' does not allow being shown inside other pages, so it opens in its own tab.';
       const getApp = app ? '<div class="fb-getapp"><b>Want links to open inside the app?</b><p>Use the website version. Its Focus Browser shows Google search and Images, YouTube lessons, your Docs, Slides and Drive files, Wikipedia, Desmos and more right inside, in tabs. Bring your hero with a save code (Settings, Save).</p><div class="row"><a class="btn" href="' + G.SITE_URL + '" target="_blank" rel="noopener noreferrer">Open the website version</a><button class="btn ghost" data-act="getapp">Download the app file</button></div></div>' : '';
-      pane.innerHTML = '<div class="fb-card"><h2>Study trip: ' + esc(p.name) + '</h2><p>' + why + '</p>' + getApp +
+      const helper = wantsHelper() ? '<div class="fb-getapp"><b>Want ' + esc(p.name) + ' inside the app?</b><p>Some sites refuse to show inside other pages. The Hourglass Helper (a tiny Chrome extension) lets them open inside, only in this game\'s tab.</p><button class="btn" data-act="helper">Get the Hourglass Helper</button></div>' : '';
+      pane.innerHTML = '<div class="fb-card"><h2>Study trip: ' + esc(p.name) + '</h2><p>' + why + '</p>' + getApp + helper +
         '<ul class="rules"><li><b>85%</b> of trip time counts toward your Vigil</li><li>Each trip counts for up to <b>30 minutes</b>; come back and check in</li><li>When you return, you say honestly whether you stayed on task</li></ul>' +
         '<div class="row"><a class="btn big" href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer" data-trip="' + esc(p.name) + '">Open ' + esc(p.name.length > 28 ? 'the page' : p.name) + '</a><button class="btn ghost" data-act="home">Stay here</button></div></div>';
       return;
@@ -6407,6 +6675,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (t.dataset.kind) { kind = t.dataset.kind; go({ type: 'home', focus: kind }, true); return; }
     if (t.dataset.act === 'home') { go({ type: 'home' }); return; }
     if (t.dataset.act === 'getapp') { FB.getApp(t); return; }
+    if (t.dataset.act === 'helper') { FB.helperSteps(); return; }
     if (t.dataset.site) { const s = siteById(t.dataset.site); if (!s) return; if (e.ctrlKey || e.metaKey) newTab(V.sitePage(s)); else go(V.sitePage(s)); }
   }
   function onViewSubmit(e) {
@@ -6498,6 +6767,14 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (document.hidden) { try { document.title = 'Vigil complete! · Hourglass Oath'; } catch (e) { /* ignore */ } }
     G.sfx('bell', 0.7);
     G.ui.vigilResult(res);
+  };
+
+  /* ---------- the Hourglass Helper (a small Chrome extension for the website version) ---------- */
+  const wantsHelper = () => G.STANDALONE && location.protocol === 'https:' && !V.helper() && V.embedOK !== false;
+  FB.helperSteps = function () {
+    G.ui.modal('<h2>Get the Hourglass Helper</h2><p>It lets Classroom, Docs, YouTube and your school sites open inside the Focus Browser. It only works in this game\'s tab and only for study sites.</p>' +
+      '<ol class="steps"><li><a class="btn small" href="hourglass-helper.zip" download>Download the Helper</a></li><li>Open the download so you get a folder called <b>hourglass-helper</b>.</li><li>In Chrome, type <b>chrome://extensions</b> in the address bar.</li><li>Turn on <b>Developer mode</b> (top right).</li><li>Click <b>Load unpacked</b> and pick the <b>hourglass-helper</b> folder.</li><li>Come back and reload this page.</li></ol>' +
+      '<div class="row"><button class="btn" data-m="ok">Done</button></div>', { onClick() { G.ui.closeModal(); } });
   };
 
   /* ---------- the app version: one HTML file whose Focus Browser can show sites inside it ---------- */
@@ -6631,8 +6908,9 @@ G.BG_PAINTED = G.BG_PAINTED || {};
   };
   // the title is a little living scene: the four heroes rest by a campfire on the road at sunset
   let titleRaf = 0;
-  function titleScene() {
-    const cv = document.getElementById('tScene'); if (!cv) return;
+  function titleScene(id, dawn) {
+    id = id || 'tScene';
+    const cv = document.getElementById(id); if (!cv) return;
     cancelAnimationFrame(titleRaf);
     const W = G.W, ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
     const L = { B: G.BIOMES[0], stage: 0, W: W.VW + 96, decor: [] };
@@ -6642,11 +6920,15 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     let last = performance.now(), t = 0, sparkT = 0;
     const sprites = [];
     function frame(now) {
-      if (!document.getElementById('tScene')) { sprites.length = 0; return; }
+      if (!document.getElementById(id)) { sprites.length = 0; return; }
       titleRaf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
       const cx = Math.round(48 + Math.sin(t * 0.07) * 40);
       G.drawScenery(ctx, L, cx, 0, 'back', t);
+      if (dawn) { // the world mended: a warm morning sky and the sun coming up
+        ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.7; const gr = ctx.createLinearGradient(0, 0, 0, 140); gr.addColorStop(0, '#6a8ad8'); gr.addColorStop(0.7, '#ffb07a'); gr.addColorStop(1, '#ffe2a0'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W.VW, 140);
+        ctx.globalCompositeOperation = 'lighter'; const sun = G.fx.glowSprite('#ffd24a', 56); ctx.globalAlpha = 0.55; ctx.drawImage(sun, Math.round(W.VW * 0.72 - sun.width / 2), Math.round(96 - Math.min(1, t / 12) * 26 - sun.height / 2)); ctx.restore();
+      }
       // campfire glow on the road
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       const g = G.fx.glowSprite('#ff9a3a', 70); ctx.globalAlpha = 0.32 + Math.sin(t * 9) * 0.04 + Math.sin(t * 23) * 0.03; ctx.drawImage(g, FIRE.x - g.width / 2, FIRE.z - 8 - g.height / 2);
@@ -6706,16 +6988,16 @@ G.BG_PAINTED = G.BG_PAINTED || {};
   };
   function gateBlock() {
     const h = H(); if (!h) return 'Choose a hero first.';
+    if (G.freePlay()) return null; // Free Play ignores Vigils, seals and timers
     if (V.active()) return 'Your Vigil is running. The gates open when it ends (' + fmtClock(V.session().endAt) + ').';
     const lk = V.lockUntil(); if (lk) return 'Sealed until ' + fmtClock(lk) + ', the time you promised in your last Vigil.';
-    if (G.freePlay()) return null;
     if (h.fallen) return 'Your hero has fallen. Complete a Vigil of at least ' + S().settings.reviveMin + ' minutes to rise again.';
     return null;
   }
   U.gateBlock = gateBlock;
   function vigilPill() {
     const s = V.session();
-    if (G.freePlay() && !s && !V.lockUntil()) return '<span class="pill ok">Free Play</span>';
+    if (G.freePlay()) return '<span class="pill ok">Free Play</span>';
     if (s) return '<button class="pill live" data-act="openFb"><span class="dot focus"></span>Vigil ' + G.fmtTime(s.endAt - Date.now()) + '</button>';
     const lk = V.lockUntil(); if (lk) return '<span class="pill lock">Sealed until ' + fmtClock(lk) + '</span>';
     if (H() && H().fallen) return '<span class="pill fallen">Fallen: keep a Vigil</span>';
@@ -6758,11 +7040,11 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       '<tr><td><span class="dot trip"></span>Study trip</td><td>An allowed site opened from the Focus Browser (30 min per trip, then check in)</td><td class="n">85%</td></tr>' +
       '<tr><td><span class="dot drift"></span>Paused</td><td>Left fullscreen, closed the Focus Browser, or switched windows</td><td class="n">Timer stops</td></tr>' +
       '<tr><td><span class="dot away"></span>Away</td><td>Tab hidden or closed</td><td class="n">Timer stops</td></tr></tbody></table>' +
-      '<p>The timer only runs while you are focused or on a study trip. Leave fullscreen or the page and it stops, and that time is added back on, so the game stays locked until you have really put the time in. There is no emergency unlock. Finish with at least 60% focus for a completion bonus of up to +25% XP (each strike takes 5% off). Ending early keeps 75% of the XP, but the gates stay sealed until the timer would have run out. Nothing outside this page is tracked.</p></details>';
+      '<p>The timer only runs while you are focused or on a study trip. Leave fullscreen or the page and it stops, and that time is added back on, so the game stays locked until you have really put the time in. There is no emergency unlock. Finish with at least 60% focus for a completion bonus of up to +25% XP. Ending early keeps 75% of the XP, but the gates stay sealed until the timer would have run out. Nothing outside this page is tracked.</p></details>';
     if (s) {
       const st = V.stats(s), m = V.mode();
       return '<div class="vigil-live"><canvas class="pix big-glass" id="vGlass"></canvas><div><h2>' + esc(s.task || 'Vigil in progress') + '</h2><div class="big-time" id="vLeft">' + G.fmtTime(st.left) + '</div>' +
-        '<p><span id="vMode">' + V.LABEL[m] + ' (' + pct(V.RATE[m]) + ')</span> · <b id="vXp">+' + Math.floor(st.xp) + ' XP</b> · ' + s.strikes + ' strikes</p>' +
+        '<p><span id="vMode">' + V.LABEL[m] + ' (' + pct(V.RATE[m]) + ')</span> · <b id="vXp">+' + Math.floor(st.xp) + ' XP</b></p>' +
         '<div class="row"><button class="btn big glow" data-act="openFb">Return to the Focus Browser</button><button class="btn ghost" data-act="endVigil">End early</button></div>' +
         (s.trip ? '<p class="note">You are on a study trip to ' + esc(s.trip.name) + '. <button class="btn small" data-act="checkin">Check in</button></p>' : '<p class="note">Out here in the hub, the timer is paused. Go back to keep it running.</p>') + '</div></div>' + rules + totals;
     }
@@ -6974,6 +7256,21 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     });
   };
   U.loreToast = function (l) { U.toast('Found: ' + l.t + '. Read it in Lore after the gate.'); };
+  // the credits: everyone at the campfire at dawn while every gate you broke rolls by
+  U.credits = function () {
+    G.music.play('ending');
+    const sv = S(), f = sv.focus, st = sv.stats, hrs = (f.totalMs || 0) / 3600000;
+    const gates = G.BOSSES.map((b, i) => '<li><small>Gate ' + (i + 1) + '</small><b>' + esc(b.name) + '</b><i>' + esc(b.title || '') + '</i></li>').join('');
+    show('<div class="credits-wrap"><div class="title-stage"><canvas id="cScene" class="title-scene pix" width="' + G.W.VW + '" height="' + G.W.VH + '"></canvas>' +
+      '<div class="credits"><div class="roll">' +
+      '<h2>The hourglass turns again</h2><p>Time flows. The lands are whole. Everyone made it home.</p>' +
+      '<h3>The heroes</h3><ul class="cr-heroes"><li>The Knight</li><li>The Wizard</li><li>The Rogue</li><li>The Summoner</li><li>Wren</li></ul>' +
+      '<h3>The guardians you set free</h3><ul class="cr-gates">' + gates + '</ul>' +
+      '<h3>Your oath</h3><ul class="cr-oath"><li><b>' + (hrs >= 1 ? hrs.toFixed(1) + ' hours' : Math.round(hrs * 60) + ' minutes') + '</b> of focus</li><li><b>' + (f.sessions || 0) + '</b> Vigils kept</li><li><b>' + (st.kills || 0) + '</b> foes defeated</li><li><b>' + (st.bosses || 0) + '</b> gates broken</li><li><b>' + (st.deaths || 0) + '</b> times you got back up</li></ul>' +
+      '<h2 class="end">Thank you for keeping your oath.</h2><p class="end2">THE END</p>' +
+      '</div></div><button class="btn small ghost credits-skip" data-act="creditsDone">Back to camp</button></div></div>', 'creditsscr');
+    titleScene('cScene', true);
+  };
   U.ending = function () {
     G.quitStage(); document.body.classList.remove('ingame');
     G.music.play('ending');
@@ -6988,7 +7285,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     U.modal('<div class="vresult"><h2>' + (res.surrender ? 'Vigil ended early' : 'Vigil kept') + '</h2>' + (res.task ? '<p>' + esc(res.task) + '</p>' : '') +
       '<div class="totals"><div><b>' + G.fmtTime(res.eff) + '</b><span>counted time</span></div><div><b>' + pct(Math.min(1, res.quality)) + '</b><span>focus</span></div><div><b>+' + num(res.xp) + '</b><span>XP</span></div><div><b>' + coin + num(res.gold) + '</b><span>gold</span></div></div>' +
       '<table class="tbl"><tbody>' + ['focus', 'trip', 'drift', 'away'].map(segRow).join('') + '</tbody></table>' +
-      (res.bonus ? '<p>Completion bonus: +' + num(res.bonus) + ' XP' + (res.strikes ? ' (' + res.strikes + ' strikes)' : '') + '</p>' : '') +
+      (res.bonus ? '<p>Completion bonus: +' + num(res.bonus) + ' XP</p>' : '') +
       (res.levels ? '<p class="banner camp">Level up! ' + esc(h.name) + ' is now level ' + h.level + ' with ' + h.statPts + ' stat points to spend.</p>' : '') +
       (res.revived ? '<p class="banner camp">' + esc(h.name) + ' rises again.</p>' : h.fallen && !res.surrender ? '<p class="banner fallen">Not enough to revive: you need a ' + set.reviveMin + '-minute Vigil with 50% focus or more.</p>' : '') +
       (res.surrender ? '<p class="banner lock">The gates stay sealed until ' + fmtClock(res.lockUntil) + '.</p>' : '<p>The gates are open. Go break one.</p>') +
@@ -7018,17 +7315,17 @@ G.BG_PAINTED = G.BG_PAINTED || {};
     if (d.stage) { selStage = +d.stage; U.hub(); return; }
     switch (d.act) {
       case 'getapp': G.fb.getApp(t); break;
-      case 'begin': if (d.mode === 'free' && V.session()) { U.toast('Your Vigil is still running. Free Play opens when it ends.', 'warn'); break; } G.setMode(d.mode || 'vigil'); tab = G.freePlay() ? 'quest' : tab; G.music.play('hub'); if (!S().introSeen) { introI = 0; G.music.play('lore'); U.intro(); } else U.hub(); break;
+      case 'begin': G.setMode(d.mode || 'vigil'); tab = G.freePlay() ? 'quest' : tab; G.music.play('hub'); if (!S().introSeen) { introI = 0; G.music.play('lore'); U.intro(); } else U.hub(); break;
       case 'switchMode': {
         const to = G.freePlay() ? 'vigil' : 'free';
-        if (to === 'free' && V.session()) { U.toast('Your Vigil is still running. Free Play opens when it ends.', 'warn'); break; }
         G.setMode(to); tab = to === 'free' ? 'quest' : 'vigil'; G.sfx('select');
-        U.toast(to === 'free' ? 'Free Play: no timers. This mode has its own hero.' : 'Vigil Mode: your study hero is back.');
+        U.toast(to === 'free' ? (V.session() ? 'Free Play: no timers. Your Vigil is frozen until you come back.' : 'Free Play: no timers. This mode has its own hero.') : 'Vigil Mode: your study hero is back.');
         U.hub(); break;
       }
       case 'introNext': if (introI < G.INTRO.length - 1) { introI++; U.intro(); } else { S().introSeen = true; G.persist(); U.select(); } break;
       case 'introSkip': S().introSeen = true; G.persist(); U.select(); break;
-      case 'endNext': if (introI < G.ENDING.length - 1) { introI++; U.ending(); } else { introI = 0; U.toHub('lore'); } break;
+      case 'endNext': if (introI < G.ENDING.length - 1) { introI++; U.ending(); } else { introI = 0; U.credits(); } break;
+      case 'creditsDone': U.toHub('lore'); break;
       case 'openFb': G.fb.open(true); break;
       case 'endVigil': G.fb.open(true); setTimeout(() => document.getElementById('fbLeave').click(), 50); break;
       case 'checkin': G.fb.open(true); G.fb.checkIn(); break;
@@ -7124,7 +7421,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       G.initGame(document.getElementById('game'));
       const ld = document.getElementById('loading'); if (ld) ld.remove();
       G.vigil.resume();
-      if (G.vigil.active() && G.save.hero) { G.ui.toHub('vigil'); G.ui.toast('Your Vigil is still running. Open the Focus Browser to keep it counting.'); }
+      if (G.vigil.active() && G.save.hero && !G.freePlay()) { G.ui.toHub('vigil'); G.ui.toast('Your Vigil is still running. Open the Focus Browser to keep it counting.'); }
       else G.ui.title();
       G.initCloud(() => { if (!G.game.running) { G.ui.toast('Loaded your newer save from your Claude account.'); G.vigil.resume(); G.ui.title(); } });
     });
