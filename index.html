@@ -8787,14 +8787,17 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       S().progress.unlocked = 29;
       const h = H();
       if (h) {
-        const spent = Object.values(h.stats).reduce((n, v) => n + v, 0);
-        h.level = 60; h.xp = 0; h.statPts = Math.max(h.statPts, 59 * 3 - spent);
+        // works again and again: every time adds a level 60's worth of stat points and refills the satchel
+        h.cheats = (h.cheats || 0) + 1;
+        h.level = 60; h.xp = 0; h.statPts += 59 * 3;
         h.weaponLv = 20; h.armorLv = 20; h.whet = 10; h.potions = 5; h.tonics = 5;
         h.relics = G.RELICS.map(r => r.id);
       }
       G.persist(true);
       G.sfx('door'); G.sfx('bell');
-      U.toast(h ? 'Cheat code! All 30 gates open, level 60, the forge maxed and every relic. Spend your ' + h.statPts + ' stat points on the Hero tab.' : 'Cheat code! All 30 gates are unlocked.');
+      U.toast(!h ? 'Cheat code! All 30 gates are unlocked.' : h.cheats === 1
+        ? 'Cheat code! All 30 gates open, level 60, the forge maxed and every relic. Spend your ' + h.statPts + ' stat points on the Hero tab.'
+        : 'Cheat code x' + h.cheats + '! +177 stat points (' + h.statPts + ' to spend) and your potions refilled.');
       if (!GM.running && !document.body.classList.contains('ingame') && !U.modalOpen()) U.hub();
     });
     if (matchMedia('(pointer: coarse)').matches) { buildTouch(); document.body.classList.add('touch'); }
