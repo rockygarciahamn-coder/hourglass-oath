@@ -8773,6 +8773,21 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       if (GM.running && GM.paused) { e.preventDefault(); modalOpts.onClick && modalOpts.onClick('__esc'); }
       else if (modalOpts.closable) U.closeModal();
     });
+    // cheat code: type "gay gay" (spaces optional, not in a text box) to open every gate
+    let typed = '';
+    window.addEventListener('keydown', e => {
+      const t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!/^[a-z]$/i.test(e.key)) return;
+      typed = (typed + e.key.toLowerCase()).slice(-6);
+      if (typed !== 'gaygay') return;
+      typed = '';
+      const prog = S().progress;
+      if (prog.unlocked >= 29) { U.toast('Every gate is already open.'); return; }
+      prog.unlocked = 29; G.persist(true);
+      G.sfx('door'); G.sfx('bell'); U.toast('Cheat code! All 30 gates are unlocked.');
+      if (!GM.running && !document.body.classList.contains('ingame') && !U.modalOpen()) U.hub();
+    });
     if (matchMedia('(pointer: coarse)').matches) { buildTouch(); document.body.classList.add('touch'); }
     requestAnimationFrame(animLoop);
   };
