@@ -8782,7 +8782,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       typed = (typed + e.key.toLowerCase()).slice(-6);
       if (typed !== 'gaygay') return;
       typed = '';
-      if (!G.freePlay()) { U.toast('Cheat codes only work in Free Play.'); return; }
+      if (!G.freePlay()) { U.toast('Cheat codes only work in Free Play. Press the Free Play button at the top, then type it again.', 'warn'); return; }
       // every gate open, and the hero at the top: level 60, the forge maxed, a full satchel and every relic
       S().progress.unlocked = 29;
       const h = H();
