@@ -8773,7 +8773,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       if (GM.running && GM.paused) { e.preventDefault(); modalOpts.onClick && modalOpts.onClick('__esc'); }
       else if (modalOpts.closable) U.closeModal();
     });
-    // cheat code: type "gay gay" (spaces optional, not in a text box) to open every gate and max out the hero
+    // cheat code (Free Play only): type "gay gay" (spaces optional, not in a text box) to open every gate and max out the hero
     let typed = '';
     window.addEventListener('keydown', e => {
       const t = e.target, tag = t && t.tagName;
@@ -8782,6 +8782,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       typed = (typed + e.key.toLowerCase()).slice(-6);
       if (typed !== 'gaygay') return;
       typed = '';
+      if (!G.freePlay()) { U.toast('Cheat codes only work in Free Play.'); return; }
       // every gate open, and the hero at the top: level 60, the forge maxed, a full satchel and every relic
       S().progress.unlocked = 29;
       const h = H();
