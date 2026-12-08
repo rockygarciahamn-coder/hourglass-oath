@@ -8498,7 +8498,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       item('potion', 'Health potion (' + h.potions + '/5)', 'Restores 40% health. Press E in battle.', COST.potion(), h.potions < 5) +
       item('tonic', 'Mana tonic (' + h.tonics + '/5)', 'Restores 60% mana. Press Q in battle.', COST.tonic(), h.tonics < 5) + '</section>' +
       '<section><h3>Relics</h3><div class="relic-grid">' + G.RELICS.map((r, i) => {
-        const own = h.relics.indexOf(r.id) >= 0, ok = i < avail;
+        const own = h.relics.indexOf(r.id) >= 0, ok = i < avail || own;
         return '<div class="relic' + (own ? ' own' : '') + (ok ? '' : ' locked') + '">' + icon(ok ? r.id : 'unknown') + '<b>' + (ok ? esc(r.name) : 'Sold at a later camp') + '</b><p>' + (ok ? esc(r.desc) : '') + '</p>' +
           (ok ? '<button class="btn small buy" data-buy="relic:' + r.id + '"' + (own || h.gold < r.cost ? ' disabled' : '') + '>' + (own ? 'Owned' : coin + num(r.cost)) + '</button>' : '') + '</div>';
       }).join('') + '</div></section></div>';
@@ -8773,7 +8773,7 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       if (GM.running && GM.paused) { e.preventDefault(); modalOpts.onClick && modalOpts.onClick('__esc'); }
       else if (modalOpts.closable) U.closeModal();
     });
-    // cheat code: type "gay gay" (spaces optional, not in a text box) to open every gate
+    // cheat code: type "gay gay" (spaces optional, not in a text box) to open every gate and max out the hero
     let typed = '';
     window.addEventListener('keydown', e => {
       const t = e.target, tag = t && t.tagName;
@@ -8782,10 +8782,18 @@ G.BG_PAINTED = G.BG_PAINTED || {};
       typed = (typed + e.key.toLowerCase()).slice(-6);
       if (typed !== 'gaygay') return;
       typed = '';
-      const prog = S().progress;
-      if (prog.unlocked >= 29) { U.toast('Every gate is already open.'); return; }
-      prog.unlocked = 29; G.persist(true);
-      G.sfx('door'); G.sfx('bell'); U.toast('Cheat code! All 30 gates are unlocked.');
+      // every gate open, and the hero at the top: level 60, the forge maxed, a full satchel and every relic
+      S().progress.unlocked = 29;
+      const h = H();
+      if (h) {
+        const spent = Object.values(h.stats).reduce((n, v) => n + v, 0);
+        h.level = 60; h.xp = 0; h.statPts = Math.max(h.statPts, 59 * 3 - spent);
+        h.weaponLv = 20; h.armorLv = 20; h.whet = 10; h.potions = 5; h.tonics = 5;
+        h.relics = G.RELICS.map(r => r.id);
+      }
+      G.persist(true);
+      G.sfx('door'); G.sfx('bell');
+      U.toast(h ? 'Cheat code! All 30 gates open, level 60, the forge maxed and every relic. Spend your ' + h.statPts + ' stat points on the Hero tab.' : 'Cheat code! All 30 gates are unlocked.');
       if (!GM.running && !document.body.classList.contains('ingame') && !U.modalOpen()) U.hub();
     });
     if (matchMedia('(pointer: coarse)').matches) { buildTouch(); document.body.classList.add('touch'); }
