@@ -419,29 +419,55 @@ button.pill { cursor: pointer; }
 .fb-card .rules { padding-left: 1.1em; color: var(--dim); }
 .fb-card .rules b { color: var(--gold2); }
 
-/* ---------- touch: a joystick on the left, buttons on the right ---------- */
+/* ---------- touch: a joystick on the left, buttons on the right (Settings can move them) ---------- */
 .touch-ui { display: none; }
-body.touch.ingame .touch-ui { display: block; position: fixed; inset: 0; z-index: 10; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body.touch.ingame .touch-ui, body.touch-edit .touch-ui { display: block; position: fixed; inset: 0; z-index: 10; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .touch-ui .tlook { display: none; position: absolute; right: 0; top: 0; bottom: 0; width: 58%; pointer-events: auto; touch-action: none; }
+.touch-ui .tlook.left { right: auto; left: 0; }
 body.mode3d .touch-ui .tlook { display: block; }
 .touch-ui .tstick { position: absolute; left: 0; bottom: 0; width: 42%; height: 72%; pointer-events: auto; touch-action: none; }
-.tbase { position: absolute; left: 96px; top: calc(100% - 104px); width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%; background: rgba(10, 30, 34, .35); box-shadow: 0 0 0 2px rgba(78, 240, 216, .45), inset 0 0 18px rgba(78, 240, 216, .15); opacity: .5; transition: opacity .12s; }
-.tstick.on .tbase { opacity: 1; }
-.tknob { position: absolute; left: 32px; top: 32px; width: 52px; height: 52px; border-radius: 50%; background: rgba(78, 240, 216, .5); box-shadow: 0 0 0 2px rgba(255, 255, 255, .6), 0 0 14px rgba(78, 240, 216, .5); }
-.touch-ui .ttop { position: absolute; top: 8px; right: 10px; display: grid; grid-template-columns: repeat(2, 44px); gap: 6px; pointer-events: auto; }
-.touch-ui .ttop .tb.sm.wide { width: 44px; font-size: 12px; }
-.touch-ui .tact { position: absolute; right: 14px; bottom: 14px; display: grid; grid-template-columns: 62px 80px 84px; grid-template-rows: 62px 84px; grid-template-areas: ". a3 a2" "dash a1 jump"; gap: 10px; align-items: center; justify-items: center; pointer-events: auto; }
+.touch-ui .tstick.right { left: auto; right: 0; }
+.tbase { position: absolute; left: calc(96px * var(--s, 1)); top: calc(100% - 104px * var(--s, 1)); width: calc(116px * var(--s, 1)); height: calc(116px * var(--s, 1)); transform: translate(-50%, -50%); border-radius: 50%; background: rgba(10, 30, 34, .35); box-shadow: 0 0 0 2px rgba(78, 240, 216, .45), inset 0 0 18px rgba(78, 240, 216, .15); opacity: calc(.5 * var(--ta, 1) + .1); transition: opacity .12s; }
+.tstick.right .tbase { left: calc(100% - 96px * var(--s, 1)); }
+.tstick.on .tbase { opacity: var(--ta, 1); }
+.tknob { position: absolute; left: 27.5%; top: 27.5%; width: 45%; height: 45%; border-radius: 50%; background: rgba(78, 240, 216, .5); box-shadow: 0 0 0 2px rgba(255, 255, 255, .6), 0 0 14px rgba(78, 240, 216, .5); }
+.touch-ui .ttop { position: absolute; top: 8px; right: 10px; display: grid; grid-template-columns: repeat(2, auto); gap: 6px; pointer-events: none; }
+.touch-ui .tact { position: absolute; right: 14px; bottom: 14px; display: grid; grid-template-columns: auto auto auto; grid-template-areas: ". a3 a2" "dash a1 jump"; gap: 10px; align-items: center; justify-items: center; pointer-events: none; }
+.touch-ui.swap .tact { right: auto; left: 14px; grid-template-areas: "a2 a3 ." "jump a1 dash"; }
+.touch-ui.swap .ttop { right: auto; left: 10px; }
 .tact .a1 { grid-area: a1; } .tact .a2 { grid-area: a2; } .tact .a3 { grid-area: a3; } .tact .dash { grid-area: dash; } .tact .jump { grid-area: jump; }
-.tb { width: 58px; height: 58px; border-radius: 50%; background: rgba(10, 30, 34, .55); color: #fff; border: 0; box-shadow: 0 0 0 2px rgba(78, 240, 216, .55); font: 700 20px var(--fb); touch-action: none; user-select: none; display: grid; place-items: center; padding: 0; }
-.tb.big { width: 80px; height: 80px; font-size: 26px; }
-.tb.jump { font-size: 17px; box-shadow: 0 0 0 2px rgba(242, 193, 78, .7); }
-.tb.dash { font-size: 14px; }
-.tb.sm { width: 44px; height: 40px; border-radius: 8px; font-size: 14px; }
-.tb.sm.wide { width: 60px; }
-.tb.on { background: rgba(242, 193, 78, .55); transform: scale(.94); }
-.tb.only3d { display: none; } body.mode3d .tb.only3d { display: grid; }
-.tpot { display: block; width: 10px; height: 14px; background: #e8303a; box-shadow: 0 -4px 0 -3px #c8eaff, inset -2px 0 0 rgba(0, 0, 0, .25); border-radius: 2px 2px 3px 3px; }
+.tb { --w: 58px; --h: 58px; --f: 20px; width: calc(var(--w) * var(--s, 1)); height: calc(var(--h) * var(--s, 1)); font: 700 calc(var(--f) * var(--s, 1)) var(--fb); opacity: var(--ta, 1); pointer-events: auto; border-radius: 50%; background: rgba(10, 30, 34, .55); color: #fff; border: 0; box-shadow: 0 0 0 2px rgba(78, 240, 216, .55); touch-action: none; user-select: none; display: grid; place-items: center; padding: 0; }
+.tb.big { --w: 80px; --h: 80px; --f: 26px; }
+.tb.jump { --f: 17px; box-shadow: 0 0 0 2px rgba(242, 193, 78, .7); }
+.tb.dash { --f: 14px; }
+.tb.sm { --w: 44px; --h: 40px; --f: 14px; border-radius: 8px; }
+.tb.sm.wide { --w: 44px; --f: 12px; }
+.tb.on { background: rgba(242, 193, 78, .6); box-shadow: 0 0 0 3px #fff; }
+.tb.placed { position: fixed; transform: translate(-50%, -50%); margin: 0; }
+.tb.only3d { display: none; } body.mode3d .tb.only3d, body.touch-edit .tb.only3d { display: grid; }
+.tpot { display: block; width: calc(10px * var(--s, 1)); height: calc(14px * var(--s, 1)); background: #e8303a; box-shadow: 0 -4px 0 -3px #c8eaff, inset -2px 0 0 rgba(0, 0, 0, .25); border-radius: 2px 2px 3px 3px; }
 .tpot.blue { background: #3a9ae8; }
+/* the layout editor */
+body.touch-edit #stage { z-index: 60; } /* the stage holds the buttons: lift it over Settings while editing */
+body.touch-edit .touch-ui { z-index: 70; pointer-events: auto; background: rgba(5, 3, 10, .6); }
+body.touch-edit .tstick { outline: 2px dashed rgba(78, 240, 216, .35); outline-offset: -6px; }
+body.touch-edit .tbase { opacity: 1; }
+body.touch-edit .tb, body.touch-edit .tstick { cursor: grab; }
+#touch .tsel, #touch .tstick.tsel .tbase { box-shadow: 0 0 0 3px var(--gold), 0 0 18px rgba(242, 193, 78, .7) !important; }
+#touch .tstick.tsel { outline-color: var(--gold); }
+.tedit { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 80; width: min(360px, 60vw); display: grid; gap: 6px; padding: 10px 12px; background: rgba(10, 26, 30, .95); box-shadow: 0 0 0 2px #04090a, 0 0 0 4px var(--gold); color: var(--ink); font: 14px/1.3 var(--fb); }
+.tedit b { color: var(--gold2); font-size: 17px; }
+.tedit .tedit-sel { color: var(--dim); font-size: 13px; }
+.tedit label { display: grid; grid-template-columns: 90px 1fr 46px; align-items: center; gap: 6px; }
+.tedit-row { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+/* Settings: changing keys and buttons */
+.tbl.binds td { padding: 3px 6px; }
+.keycap { min-width: 96px; padding: 5px 10px; border: 0; cursor: pointer; color: var(--ink); background: #13292e; box-shadow: 0 0 0 2px #04090a, 0 0 0 3px var(--line2); font: 600 14px var(--fb); }
+.keycap:hover { box-shadow: 0 0 0 2px #04090a, 0 0 0 3px var(--gold); }
+.keycap.empty { color: var(--dim); }
+.keycap.wait { color: #1b0a12; background: var(--gold2); animation: keywait .8s ease-in-out infinite alternate; }
+@keyframes keywait { to { background: var(--gold); } }
+.ctrl-all { margin-top: 10px; } .ctrl-all summary { cursor: pointer; color: var(--teal); }
 #rotate { display: none; }
 @media (orientation: portrait) {
   body.touch.ingame #rotate { display: grid; place-items: center; position: fixed; inset: 0; z-index: 60; background: rgba(5, 3, 10, .94); color: var(--gold2); font: 700 22px var(--fb); text-align: center; padding: 24px; }
@@ -687,7 +713,9 @@ G.input = (function () {
     hit(a) { return !!pressed[a]; },
     down(a) { return !!held[a]; },
     endFrame() { for (const k in pressed) pressed[k] = false; for (const k in released) released[k] = false; },
-    virtual(a, on) { if (on) { if (!held[a]) pressed[a] = true; held[a] = true; } else { held[a] = false; released[a] = true; } }
+    virtual(a, on) { if (on) { if (!held[a]) pressed[a] = true; held[a] = true; } else { held[a] = false; released[a] = true; } },
+    // your own keys (Settings, Controls): Esc always pauses and Enter always confirms
+    setMap(m) { for (const k in map) delete map[k]; Object.assign(map, m, { Escape: 'pause', Enter: 'confirm' }); for (const k in held) held[k] = false; }
   };
   window.addEventListener('keydown', e => {
     const a = map[e.code]; if (!a || !active) return;
@@ -12788,61 +12816,94 @@ uniform float uCogB;
 </script>
 <script>
 /* Hourglass Oath — three ways to play: keyboard and mouse, a controller, or touch.
-   Every way works at any time; the one you pick decides which buttons the game shows you. */
+   Every way works at any time; the one you pick decides which buttons the game shows you.
+   Settings, Controls: change any key, any controller button, and where the touch buttons sit. */
 'use strict';
 (function () {
   const C = G.controls = {};
   C.NAMES = { keyboard: 'Keyboard & mouse', controller: 'Controller', touch: 'Touch' };
   const body = () => document.body;
+  const ST = () => G.save.settings;
+  const save = () => { if (G.persist) G.persist(); };
   const coarse = () => matchMedia('(pointer: coarse)').matches;
   const pads = () => { try { return Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(p => p && p.connected); } catch (e) { return []; } };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = (t, k) => { if (G.ui && G.ui.toast) G.ui.toast(t, k); };
   C.guess = () => coarse() ? 'touch' : pads().length ? 'controller' : 'keyboard';
   C.scheme = () => { const s = G.save && G.save.settings && G.save.settings.controls; return C.NAMES[s] ? s : C.guess(); };
   C.set = function (s, quiet) {
     if (!C.NAMES[s]) return;
-    G.save.settings.controls = s; if (G.persist) G.persist();
+    ST().controls = s; save();
     C.apply();
-    if (!quiet && G.ui && G.ui.toast) G.ui.toast(HOWTO[s]());
-  };
-  const HOWTO = {
-    keyboard: () => 'Keyboard & mouse: WASD to move, Space jump, J K L (or the mouse buttons) attack, Shift dash.',
-    controller: () => (pads().length ? 'Controller ready' : 'Connect or pair a controller and press any button') + ': A jump, X attack, RT block / skill 2, Y skill 3, B dash, Start pauses.',
-    touch: () => 'Touch: the left side of the screen is your joystick, the buttons on the right attack and jump. Turn your device sideways.'
+    if (!quiet) toast(HOWTO[s]());
   };
 
-  // what the game draws in its own pixel font for each action
-  const LBL = {
-    keyboard: { a1: '1', a2: '2', a3: '3', potion: 'E', tonic: 'Q', interact: 'F' },
-    controller: { a1: 'X', a2: 'RT', a3: 'Y', potion: 'LB', tonic: 'RB', interact: 'BACK' },
-    touch: { a1: '1', a2: '2', a3: '3', potion: '', tonic: '', interact: 'OPEN' }
+  /* ---------- what you can bind ---------- */
+  C.ACTIONS = [
+    ['left', 'Move left'], ['right', 'Move right'], ['up', 'Move up the road'], ['down', 'Move down the road'],
+    ['jump', 'Jump / double jump'], ['a1', 'Attack 1 (the Knight: parry)'], ['a2', 'Attack 2 (the Knight: block)'], ['a3', 'Attack 3'],
+    ['dash', 'Dash'], ['slide', 'Slide (the Last Hour)'], ['potion', 'Health potion'], ['tonic', 'Mana tonic'], ['interact', 'Open chests, read'], ['pause', 'Pause']
+  ];
+  const ANAME = Object.fromEntries(C.ACTIONS);
+  const KEY_DEF = {
+    left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'],
+    jump: ['Space', 'KeyC'], a1: ['Digit1', 'KeyJ'], a2: ['Digit2', 'KeyK'], a3: ['Digit3', 'KeyL'],
+    dash: ['ShiftLeft', 'ShiftRight'], slide: ['ControlLeft', 'ControlRight'], potion: ['KeyE', ''], tonic: ['KeyQ', ''], interact: ['KeyF', ''], pause: ['KeyP', '']
   };
-  C.key = a => (LBL[C.scheme()] || LBL.keyboard)[a] || '';
+  const PAD_ACTIONS = ['jump', 'a1', 'a2', 'a3', 'dash', 'slide', 'potion', 'tonic', 'interact'];
+  // standard mapping: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 Back, 9 Start, 10 L3, 11 R3, 12-15 D-pad
+  const PAD_DEF = { jump: 0, dash: 1, a1: 2, a3: 3, potion: 4, tonic: 5, slide: 6, a2: 7, interact: 8 };
+  const PAD_NAME = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'Back', 'Start', 'L3', 'R3', 'Up', 'Down', 'Left', 'Right', 'Home'];
+  const keys = () => { const k = ST().keys || {}; const o = {}; for (const a in KEY_DEF) o[a] = Array.isArray(k[a]) ? [k[a][0] || '', k[a][1] || ''] : KEY_DEF[a].slice(); return o; };
+  const padB = () => Object.assign({}, PAD_DEF, ST().pad || {});
+  function applyKeys() {
+    const k = keys(), m = {};
+    for (const a in k) for (const c of k[a]) if (c) m[c] = a;
+    for (const [c, a] of [['Numpad1', 'a1'], ['Numpad2', 'a2'], ['Numpad3', 'a3']]) if (!m[c]) m[c] = a; // the number pad keeps working
+    G.input.setMap(m);
+  }
+  function padMap() { const b = padB(), m = {}; for (const a of PAD_ACTIONS) if (b[a] != null && b[a] >= 0) m[b[a]] = a; for (const i of [10, 11]) if (m[i] == null) m[i] = 'interact'; return m; }
+  // a key's name, for the pixel font (short, capitals) or for the page
+  C.keyName = function (code, long) {
+    if (!code) return '';
+    if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+    if (/^Digit\d$/.test(code)) return code.slice(5);
+    if (/^Numpad\d$/.test(code)) return (long ? 'Numpad ' : 'NUM') + code.slice(6);
+    if (/^F\d+$/.test(code)) return code;
+    const N = { Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Right Shift', ControlLeft: 'Ctrl', ControlRight: 'Right Ctrl', AltLeft: 'Alt', AltRight: 'Right Alt',
+      MetaLeft: 'Meta', MetaRight: 'Right Meta', ArrowLeft: long ? '←' : 'Left', ArrowRight: long ? '→' : 'Right', ArrowUp: long ? '↑' : 'Up', ArrowDown: long ? '↓' : 'Down',
+      Enter: 'Enter', Tab: 'Tab', CapsLock: 'Caps', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Backslash: '\\',
+      Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backspace: 'Backspace', Insert: 'Insert', Home: 'Home', End: 'End', PageUp: 'Page Up', PageDown: 'Page Down',
+      NumpadAdd: 'Num +', NumpadSubtract: 'Num -', NumpadMultiply: 'Num *', NumpadDivide: 'Num /', NumpadDecimal: 'Num .', NumpadEnter: 'Num Enter' };
+    const n = N[code] || code.replace(/(Left|Right)$/, '');
+    return long ? n : n.toUpperCase().replace('RIGHT ', 'R');
+  };
+  const HOWTO = {
+    keyboard: () => 'Keyboard & mouse: ' + kb('left') + kb('right') + kb('up') + kb('down') + ' move, ' + kb('jump') + ' jump, ' + kb('a1') + kb('a2') + kb('a3') + ' (or the mouse buttons) attack, ' + kb('dash') + ' dash.',
+    controller: () => (pads().length ? 'Controller ready' : 'Connect or pair a controller and press any button') + ': ' + pn('jump') + ' jump, ' + pn('a1') + ' attack, ' + pn('a2') + ' block / skill 2, ' + pn('a3') + ' skill 3, ' + pn('dash') + ' dash, Start pauses.',
+    touch: () => 'Touch: the left side of the screen is your joystick, the buttons on the right attack and jump. Turn your device sideways. Settings, Controls lets you move the buttons.'
+  };
+  const kb = a => C.keyName(keys()[a][0] || keys()[a][1], true) + ' ';
+  const pn = a => { const i = padB()[a]; return i != null && i >= 0 ? PAD_NAME[i] : '(none)'; };
+
+  // what the game draws in its own pixel font for each action
+  C.key = function (a) {
+    const s = C.scheme();
+    if (s === 'controller') { const i = padB()[a]; return i != null && i >= 0 ? PAD_NAME[i].toUpperCase() : ''; }
+    if (s === 'touch') return { a1: '1', a2: '2', a3: '3', interact: 'OPEN' }[a] || '';
+    const k = keys()[a]; return k ? C.keyName(k[0] || k[1]) : '';
+  };
   C.lookHint = function () {
     const s = C.scheme();
     if (s === 'controller') return 'THE RIGHT STICK LOOKS AROUND';
-    if (s === 'touch') return 'DRAG ON THE RIGHT SIDE TO LOOK AROUND';
+    if (s === 'touch') return 'DRAG ON THE ' + (stickRight() ? 'LEFT' : 'RIGHT') + ' SIDE TO LOOK AROUND';
     return document.pointerLockElement ? '' : 'CLICK TO LOCK THE MOUSE.  THE MOUSE LOOKS AROUND';
   };
-  C.ROWS = [
-    ['Move', '<kbd>A</kbd> <kbd>D</kbd> <kbd>W</kbd> <kbd>S</kbd> or arrows', 'Left stick or D-pad', 'Joystick: press anywhere on the left side'],
-    ['Jump / double jump', '<kbd>Space</kbd> or <kbd>C</kbd>', '<kbd>A</kbd>', '<kbd>Jump</kbd>'],
-    ['Attack 1 (the Knight: parry)', '<kbd>1</kbd> or <kbd>J</kbd>, left click', '<kbd>X</kbd>', '<kbd>1</kbd>'],
-    ['Attack 2 (the Knight: block)', '<kbd>2</kbd> or <kbd>K</kbd>, middle click', '<kbd>RT</kbd>', '<kbd>2</kbd>'],
-    ['Attack 3', '<kbd>3</kbd> or <kbd>L</kbd>, right click', '<kbd>Y</kbd>', '<kbd>3</kbd>'],
-    ['Plunge', 'hold <kbd>S</kbd> in the air + attack 1', 'hold down in the air + <kbd>X</kbd>', 'joystick down in the air + <kbd>1</kbd>'],
-    ['Dash', '<kbd>Shift</kbd>', '<kbd>B</kbd>', '<kbd>Dash</kbd>'],
-    ['Slide (the Last Hour)', 'hold <kbd>Ctrl</kbd>', 'hold <kbd>LT</kbd>', 'hold <kbd>Slide</kbd>'],
-    ['Look around (the Last Hour)', 'the mouse', 'right stick', 'drag on the right side'],
-    ['Health potion / mana tonic', '<kbd>E</kbd> / <kbd>Q</kbd>', '<kbd>LB</kbd> / <kbd>RB</kbd>', 'the potion buttons'],
-    ['Open chests, read', '<kbd>F</kbd>', '<kbd>Back</kbd> (View)', '<kbd>Open</kbd>'],
-    ['Pause', '<kbd>Esc</kbd> or <kbd>P</kbd>', '<kbd>Start</kbd> (Menu)', '<kbd>II</kbd>'],
-    ['Menus', 'the mouse', 'D-pad to move, <kbd>A</kbd> to pick, <kbd>B</kbd> back, <kbd>LB</kbd> / <kbd>RB</kbd> switch tabs', 'tap']
-  ];
   C.summary = function () {
     const s = C.scheme();
-    if (s === 'controller') return 'Left stick move, A jump, X / RT / Y attack, B dash, LB potion, RB tonic, LT slide, Start pause.';
-    if (s === 'touch') return 'Left side joystick, Jump and 1 2 3 on the right, Dash, potions and Open above.';
-    return 'A/D left and right, W/S up and down the road, Space jump, 1 2 3 attack, Shift dash, E potion, Q tonic.';
+    if (s === 'controller') return 'Left stick move, ' + pn('jump') + ' jump, ' + pn('a1') + ' / ' + pn('a2') + ' / ' + pn('a3') + ' attack, ' + pn('dash') + ' dash, ' + pn('potion') + ' potion, ' + pn('tonic') + ' tonic, ' + pn('slide') + ' slide, Start pause.';
+    if (s === 'touch') return 'Joystick, Jump and 1 2 3, Dash, potions and Open. Settings, Controls moves the buttons.';
+    return kb('left') + '/ ' + kb('right') + 'left and right, ' + kb('up') + '/ ' + kb('down') + 'up and down the road, ' + kb('jump') + 'jump, ' + kb('a1') + kb('a2') + kb('a3') + 'attack, ' + kb('dash') + 'dash, ' + kb('potion') + 'potion, ' + kb('tonic') + 'tonic.';
   };
   const ICON = {
     keyboard: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect x="1" y="2" width="22" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6h2M9 6h2M13 6h2M17 6h2M6 10h12" stroke="currentColor" stroke-width="2"/></svg>',
@@ -12854,12 +12915,101 @@ uniform float uCogB;
     return '<div class="ctrl-pick" role="radiogroup" aria-label="How will you play?"><span class="ctrl-q">How will you play?</span>' +
       Object.keys(C.NAMES).map(k => '<button class="ctrl-opt' + (k === cur ? ' on' : '') + '" role="radio" aria-checked="' + (k === cur) + '" data-act="ctrl" data-c="' + k + '">' + ICON[k] + '<b>' + (k === 'keyboard' ? 'Keyboard' : C.NAMES[k]) + '</b></button>').join('') + '</div>';
   };
+
+  /* ---------- Settings: the editor for the way you play ---------- */
+  C.settingsHtml = function () {
+    return C.pickerHtml() + '<div class="ctrl-edit">' + C.editHtml() + '</div>' +
+      '<details class="ctrl-all"><summary>Every control, for all three</summary>' + C.tableHtml() + '</details>';
+  };
+  C.editHtml = function () {
+    const s = C.scheme();
+    if (s === 'keyboard') {
+      const k = keys();
+      return '<p class="fine">Click a key, then press the new one. <kbd>Backspace</kbd> clears it, <kbd>Esc</kbd> cancels. <kbd>Esc</kbd> always pauses, and the mouse buttons stay attacks 1, 2 and 3.</p>' +
+        '<table class="tbl binds"><tbody>' + C.ACTIONS.map(([a, n]) => '<tr><td>' + n + '</td>' + [0, 1].map(i =>
+          '<td><button class="keycap' + (k[a][i] ? '' : ' empty') + (cap && cap.kind === 'key' && cap.a === a && cap.i === i ? ' wait' : '') + '" data-act="bind" data-bind="' + a + '" data-slot="' + i + '">' +
+          (cap && cap.kind === 'key' && cap.a === a && cap.i === i ? 'Press a key…' : k[a][i] ? esc(C.keyName(k[a][i], true)) : '—') + '</button></td>').join('') + '</tr>').join('') +
+        '</tbody></table><div class="row"><button class="btn small ghost" data-act="bindReset" data-kind="key">Reset keys</button></div>';
+    }
+    if (s === 'controller') {
+      const b = padB(), has = pads().length;
+      return '<p class="fine">' + (has ? 'Controller found: ' + esc(pads()[0].id.slice(0, 48)) + '.' : 'No controller found yet: connect or pair one and press any button.') +
+        ' Pick an action, then press the new button on your controller. The sticks and D-pad always move, and Start always pauses.</p>' +
+        '<table class="tbl binds"><tbody>' + PAD_ACTIONS.map(a => '<tr><td>' + ANAME[a] + '</td><td><button class="keycap' + (cap && cap.kind === 'pad' && cap.a === a ? ' wait' : '') + '" data-act="bind" data-bind="' + a + '" data-pad="1">' +
+          (cap && cap.kind === 'pad' && cap.a === a ? 'Press a button…' : b[a] != null && b[a] >= 0 ? PAD_NAME[b[a]] : '—') + '</button></td></tr>').join('') +
+        '</tbody></table><div class="row"><button class="btn small ghost" data-act="bindReset" data-kind="pad">Reset buttons</button></div>';
+    }
+    const L = lay();
+    return '<p class="fine">Move and resize the on-screen buttons and the joystick, make them more see-through, or swap sides if you play left-handed.</p>' +
+      '<div class="row"><button class="btn small" data-act="touchEdit">Edit touch layout</button><button class="btn small ghost" data-act="touchSwap">Swap sides</button><button class="btn small ghost" data-act="touchReset">Reset layout</button></div>' +
+      '<label class="slider">Button size <input type="range" min="60" max="160" step="5" data-touch="size" value="' + Math.round((L.all || 1) * 100) + '"><output>' + Math.round((L.all || 1) * 100) + '%</output></label>' +
+      '<label class="slider">See-through <input type="range" min="25" max="100" step="5" data-touch="alpha" value="' + Math.round((L.alpha || 1) * 100) + '"><output>' + Math.round((L.alpha || 1) * 100) + '%</output></label>';
+  };
   C.tableHtml = function () {
     const cur = C.scheme(), col = { keyboard: 1, controller: 2, touch: 3 }[cur];
+    const k = keys(), kk = a => k[a].filter(Boolean).map(c => '<kbd>' + esc(C.keyName(c, true)) + '</kbd>').join(' or ') || '(none)';
+    const p = a => '<kbd>' + pn(a) + '</kbd>';
+    const rows = [
+      ['Move', kk('left') + ' ' + kk('right') + ' ' + kk('up') + ' ' + kk('down'), 'Left stick or D-pad', 'Joystick: press anywhere on its side'],
+      ['Jump / double jump', kk('jump'), p('jump'), '<kbd>Jump</kbd>'],
+      ['Attack 1 (the Knight: parry)', kk('a1') + ', left click', p('a1'), '<kbd>1</kbd>'],
+      ['Attack 2 (the Knight: block)', kk('a2') + ', middle click', p('a2'), '<kbd>2</kbd>'],
+      ['Attack 3', kk('a3') + ', right click', p('a3'), '<kbd>3</kbd>'],
+      ['Plunge', 'hold ' + kk('down') + ' in the air + attack 1', 'hold down in the air + ' + p('a1'), 'joystick down in the air + <kbd>1</kbd>'],
+      ['Dash', kk('dash'), p('dash'), '<kbd>Dash</kbd>'],
+      ['Slide (the Last Hour)', 'hold ' + kk('slide'), 'hold ' + p('slide'), 'hold <kbd>Slide</kbd>'],
+      ['Look around (the Last Hour)', 'the mouse', 'right stick', 'drag on the other side'],
+      ['Health potion / mana tonic', kk('potion') + ' / ' + kk('tonic'), p('potion') + ' / ' + p('tonic'), 'the potion buttons'],
+      ['Open chests, read', kk('interact'), p('interact'), '<kbd>Open</kbd>'],
+      ['Pause', '<kbd>Esc</kbd> or ' + kk('pause'), '<kbd>Start</kbd> (Menu)', '<kbd>II</kbd>'],
+      ['Menus', 'the mouse', 'D-pad to move, <kbd>A</kbd> to pick, <kbd>B</kbd> back, <kbd>LB</kbd> / <kbd>RB</kbd> switch tabs', 'tap']
+    ];
     return '<table class="tbl keys ctrl-tbl"><thead><tr><th>Action</th><th' + (col === 1 ? ' class="on"' : '') + '>Keyboard & mouse</th><th' + (col === 2 ? ' class="on"' : '') + '>Controller</th><th' + (col === 3 ? ' class="on"' : '') + '>Touch</th></tr></thead><tbody>' +
-      C.ROWS.map(r => '<tr><td>' + r[0] + '</td>' + [1, 2, 3].map(i => '<td' + (i === col ? ' class="on"' : '') + '>' + r[i] + '</td>').join('') + '</tr>').join('') +
+      rows.map(r => '<tr><td>' + r[0] + '</td>' + [1, 2, 3].map(i => '<td' + (i === col ? ' class="on"' : '') + '>' + r[i] + '</td>').join('') + '</tr>').join('') +
       '</tbody></table><p class="fine">Controller buttons use Xbox names. On a PlayStation controller: A is ✕, B is ○, X is □, Y is △, LB / RB are L1 / R1 and LT / RT are L2 / R2.</p>';
   };
+  function refreshSettings() {
+    document.querySelectorAll('.ctrl-edit').forEach(el => { el.innerHTML = C.editHtml(); });
+    document.querySelectorAll('.ctrl-all').forEach(el => { const open = el.open; el.innerHTML = '<summary>Every control, for all three</summary>' + C.tableHtml(); el.open = open; });
+  }
+
+  /* ---------- changing a key or a button ---------- */
+  let cap = null; // { kind: 'key' | 'pad', a, i, armed, t }
+  C.startBind = function (el) {
+    const a = el.dataset.bind; if (!a) return;
+    cap = el.dataset.pad ? { kind: 'pad', a, armed: false, t: performance.now() } : { kind: 'key', a, i: +el.dataset.slot || 0 };
+    refreshSettings();
+  };
+  function endBind(msg) { cap = null; refreshSettings(); if (msg) toast(msg); }
+  window.addEventListener('keydown', e => {
+    if (!cap || cap.kind !== 'key') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const code = e.code;
+    if (code === 'Escape') { endBind(); return; }
+    const k = keys();
+    if (code === 'Backspace' || code === 'Delete') { k[cap.a][cap.i] = ''; ST().keys = k; save(); applyKeys(); endBind(); return; }
+    let moved = '';
+    for (const a in k) for (let i = 0; i < 2; i++) if (k[a][i] === code && !(a === cap.a && i === cap.i)) { k[a][i] = ''; if (a !== cap.a) moved = ANAME[a]; }
+    k[cap.a][cap.i] = code; ST().keys = k; save(); applyKeys();
+    endBind(moved ? C.keyName(code, true) + ' moved here from ' + moved + '.' : '');
+  }, true);
+  // a click anywhere else stops waiting for a key
+  window.addEventListener('mousedown', e => { if (cap && !e.target.closest('.keycap')) endBind(); }, true);
+  C.resetBinds = function (kind) {
+    if (kind === 'pad') delete ST().pad; else delete ST().keys;
+    save(); applyKeys(); cap = null; refreshSettings(); toast(kind === 'pad' ? 'Controller buttons reset.' : 'Keys reset.');
+  };
+  function padCapture(btn) {
+    if (performance.now() - cap.t > 10000) { endBind('No button pressed: nothing changed.'); return; }
+    if (!cap.armed) { if (!btn.some(Boolean)) cap.armed = true; return; } // let go of everything first
+    const i = btn.findIndex((b, k) => b && k !== 9 && (k < 12 || k > 15));
+    if (btn[9]) { endBind(); return; }
+    if (i < 0) return;
+    const b = padB(), old = b[cap.a];
+    for (const a of PAD_ACTIONS) if (a !== cap.a && b[a] === i) b[a] = old != null ? old : -1; // the other action takes this one's old button
+    b[cap.a] = i; ST().pad = b; save();
+    endBind(ANAME[cap.a] + ' is now ' + PAD_NAME[i] + '.');
+  }
 
   /* ---------- shared state the 3D fight reads ---------- */
   C.look = { x: 0, y: 0 };        // the right stick, -1..1
@@ -12867,11 +13017,9 @@ uniform float uCogB;
   C.takeDrag = function () { const d = { x: dragX, y: dragY }; dragX = dragY = 0; return d; };
 
   const modalOpen = () => { const m = document.getElementById('modal'); return !!m && !m.classList.contains('hidden'); };
-  const playing = () => body().classList.contains('ingame') && G.game && G.game.running && !G.game.paused && !modalOpen();
+  const playing = () => body().classList.contains('ingame') && G.game && G.game.running && !G.game.paused && !modalOpen() && !C.editing;
 
   /* ---------- the controller ---------- */
-  // standard mapping: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 Back, 9 Start, 10 L3, 11 R3, 12-15 D-pad
-  const PAD = { 0: 'jump', 1: 'dash', 2: 'a1', 3: 'a3', 4: 'potion', 5: 'tonic', 6: 'slide', 7: 'a2', 8: 'interact', 10: 'interact', 11: 'interact', 12: 'up', 13: 'down', 14: 'left', 15: 'right' };
   const padOn = {};               // actions the controller is holding in the game right now
   let prevBtn = [], navDir = null, navT = 0, lastT = 0, pendingRefocus = null;
   function releasePad() { for (const a in padOn) if (padOn[a]) { padOn[a] = false; G.input.virtual(a, false); } }
@@ -12881,13 +13029,14 @@ uniform float uCogB;
     if (!p) { releasePad(); C.look.x = C.look.y = 0; prevBtn = []; return; }
     const btn = p.buttons.map(b => !!(b && (b.pressed || b.value > 0.5)));
     const fresh = i => btn[i] && !prevBtn[i];
-    if (btn.some((b, i) => b && !prevBtn[i]) && C.scheme() !== 'controller') C.set('controller');
+    if (cap && cap.kind === 'pad') { padCapture(btn); prevBtn = btn; return; }
+    if (btn.some((b, i) => b && !prevBtn[i]) && C.scheme() !== 'controller' && !C.editing) C.set('controller');
     const ax = p.axes[0] || 0, ay = p.axes[1] || 0, DZ = 0.4;
     const dir = { left: btn[14] || ax < -DZ, right: btn[15] || ax > DZ, up: btn[12] || ay < -DZ, down: btn[13] || ay > DZ };
     const rx = p.axes[2] || 0, ry = p.axes[3] || 0;
     C.look.x = Math.abs(rx) > 0.15 ? rx : 0; C.look.y = Math.abs(ry) > 0.15 ? ry : 0;
     if (playing()) {
-      const want = {};
+      const want = {}, PAD = padMap();
       btn.forEach((b, i) => { const a = PAD[i]; if (a && b) want[a] = true; });
       for (const k in dir) if (dir[k]) want[k] = true;
       const acts = new Set(Object.keys(want).concat(Object.keys(padOn)));
@@ -12896,7 +13045,7 @@ uniform float uCogB;
       navDir = null;
     } else {
       releasePad();
-      menuPad(btn, fresh, dir, dt);
+      if (!C.editing) menuPad(btn, fresh, dir, dt);
     }
     prevBtn = btn;
   }
@@ -12915,7 +13064,7 @@ uniform float uCogB;
     return null;
   }
   function focusables(root) {
-    return Array.from(root.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+    return Array.from(root.querySelectorAll('button, a[href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])'))
       .filter(el => !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
   }
   function current(root, list) { const a = document.activeElement; return a && root.contains(a) && list.includes(a) ? a : null; }
@@ -12946,7 +13095,7 @@ uniform float uCogB;
   }
   // remember what was picked, so the highlight comes back after the page redraws
   function keyOf(el) {
-    const ds = Object.keys(el.dataset).filter(k => k !== 'padfocus').sort().map(k => '[data-' + k.replace(/[A-Z]/g, m => '-' + m.toLowerCase()) + '="' + String(el.dataset[k]).replace(/"/g, '\\"') + '"]').join('');
+    const ds = Object.keys(el.dataset).sort().map(k => '[data-' + k.replace(/[A-Z]/g, m => '-' + m.toLowerCase()) + '="' + String(el.dataset[k]).replace(/"/g, '\\"') + '"]').join('');
     return ds ? el.tagName.toLowerCase() + ds : el.id ? '#' + el.id : null;
   }
   function refocus() {
@@ -12973,42 +13122,144 @@ uniform float uCogB;
     const i = Math.max(0, tabs.findIndex(t => t.getAttribute('aria-selected') === 'true'));
     const t = tabs[(i + k + tabs.length) % tabs.length]; pendingRefocus = { sel: keyOf(t), n: 20 }; t.click();
   }
-  window.addEventListener('gamepadconnected', () => { if (G.ui && G.ui.toast) G.ui.toast('Controller connected. Press any button to use it.'); });
+  window.addEventListener('gamepadconnected', () => { toast('Controller connected. Press any button to use it.'); refreshSettings(); });
+  window.addEventListener('gamepaddisconnected', () => refreshSettings());
+
+  /* ---------- the touch layout: where each button sits, how big, how see-through ---------- */
+  // pos: { id: { x, y } } as fractions of the screen; size: { id: scale }; all: scale for every button; alpha; stick on the left or right
+  const lay = () => { const L = ST().touchLayout || {}; L.pos = L.pos || {}; L.size = L.size || {}; return L; };
+  const putLay = L => { ST().touchLayout = L; save(); };
+  const stickRight = () => { const L = ST().touchLayout; return !!(L && L.pos && L.pos.stick ? L.pos.stick.x > 0.5 : L && L.swap); };
+  function applyLayout() {
+    const tc = document.getElementById('touch'); if (!tc || !tc.dataset.built) return;
+    const L = lay(), W = innerWidth, H = innerHeight;
+    tc.style.setProperty('--ta', L.alpha || 1);
+    tc.classList.toggle('swap', !!L.swap && !L.pos.stick);
+    tc.querySelectorAll('[data-lay]').forEach(el => {
+      const id = el.dataset.lay, p = L.pos[id], s = (L.size[id] || 1) * (L.all || 1);
+      el.style.setProperty('--s', s);
+      if (id === 'stick') return;
+      if (p) { el.classList.add('placed'); el.style.left = (p.x * 100) + 'vw'; el.style.top = (p.y * 100) + 'vh'; }
+      else { el.classList.remove('placed'); el.style.left = el.style.top = ''; }
+    });
+    // the joystick: its side of the screen, and where it rests
+    const zone = tc.querySelector('.tstick'), base = zone.querySelector('.tbase'), right = stickRight();
+    zone.classList.toggle('right', right); tc.querySelector('.tlook').classList.toggle('left', right);
+    const sp = L.pos.stick;
+    if (sp) { const zr = zone.getBoundingClientRect(); base.dataset.rx = sp.x * W - zr.left; base.dataset.ry = sp.y * H - zr.top; }
+    else { delete base.dataset.rx; delete base.dataset.ry; }
+    restBase(base);
+  }
+  function restBase(base) {
+    if (base.dataset.rx != null) { base.style.left = base.dataset.rx + 'px'; base.style.top = base.dataset.ry + 'px'; }
+    else base.style.left = base.style.top = '';
+  }
+  C.touchSet = function (k, v) {
+    const L = lay();
+    if (k === 'size') L.all = v; else if (k === 'alpha') L.alpha = v;
+    putLay(L); applyLayout();
+  };
+  C.touchSwap = function () {
+    const L = lay();
+    if (Object.keys(L.pos).length) { for (const id in L.pos) L.pos[id].x = 1 - L.pos[id].x; L.swap = false; }
+    else L.swap = !L.swap;
+    putLay(L); applyLayout(); refreshSettings(); toast(stickRight() ? 'The joystick is on the right now.' : 'The joystick is on the left now.');
+  };
+  C.touchReset = function () { delete ST().touchLayout; save(); applyLayout(); refreshSettings(); toast('Touch layout reset.'); };
+
+  /* ---------- the layout editor: drag the buttons where you want them ---------- */
+  let editDone = null, sel = null;
+  C.editLayout = function (onDone) {
+    buildTouch();
+    const tc = document.getElementById('touch'), L = lay();
+    C.editing = true; editDone = onDone || null; sel = null;
+    body().classList.add('touch-edit');
+    if (L.swap) { L.swap = false; }
+    // pin every button where it is now, so each one can move on its own
+    tc.querySelectorAll('[data-lay]').forEach(el => {
+      const id = el.dataset.lay; if (L.pos[id]) return;
+      const r = (id === 'stick' ? el.querySelector('.tbase') : el).getBoundingClientRect();
+      if (r.width) L.pos[id] = { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight };
+    });
+    putLay(L); applyLayout();
+    let pn = document.getElementById('tedit');
+    if (!pn) { pn = document.createElement('div'); pn.id = 'tedit'; document.body.appendChild(pn); }
+    pn.className = 'tedit';
+    pn.innerHTML = '<b>Touch layout</b><span class="tedit-sel">Drag any button or the joystick. Tap one to resize just that one.</span>' +
+      '<label>Size <input type="range" min="50" max="180" step="5" id="teSize"><output id="teSizeO"></output></label>' +
+      '<label>See-through <input type="range" min="25" max="100" step="5" id="teAlpha" value="' + Math.round((L.alpha || 1) * 100) + '"><output>' + Math.round((L.alpha || 1) * 100) + '%</output></label>' +
+      '<div class="tedit-row"><button class="btn small ghost" id="teSwap">Swap sides</button><button class="btn small ghost" id="teReset">Reset</button><button class="btn small" id="teDone">Done</button></div>';
+    const size = pn.querySelector('#teSize'), sizeO = pn.querySelector('#teSizeO');
+    const showSize = () => { const L2 = lay(), v = (sel ? (L2.size[sel] || 1) : 1) * (L2.all || 1); size.value = Math.round(v * 100); sizeO.textContent = Math.round(v * 100) + '%' + (sel ? '' : ' (all)'); pn.querySelector('.tedit-sel').textContent = sel ? 'Resizing: ' + LAYNAME[sel] + '. Tap empty space to resize them all.' : 'Drag any button or the joystick. Tap one to resize just that one.'; };
+    showSize();
+    size.oninput = () => { const L2 = lay(), v = size.value / 100; if (sel) L2.size[sel] = v / (L2.all || 1); else L2.all = v; putLay(L2); applyLayout(); showSize(); };
+    pn.querySelector('#teAlpha').oninput = e => { C.touchSet('alpha', e.target.value / 100); e.target.nextElementSibling.textContent = e.target.value + '%'; };
+    pn.querySelector('#teSwap').onclick = () => { C.touchSwap(); };
+    pn.querySelector('#teReset').onclick = () => { delete ST().touchLayout; save(); applyLayout(); C.editLayout(editDone); };
+    pn.querySelector('#teDone').onclick = () => C.endEdit();
+    C._showSize = showSize;
+  };
+  C.endEdit = function () {
+    C.editing = false; sel = null; body().classList.remove('touch-edit');
+    const pn = document.getElementById('tedit'); if (pn) pn.remove();
+    document.querySelectorAll('#touch .tsel').forEach(e => e.classList.remove('tsel'));
+    applyLayout(); refreshSettings(); toast('Touch layout saved.');
+    const f = editDone; editDone = null; if (f) f();
+  };
+  const LAYNAME = { a1: 'Attack 1', a2: 'Attack 2', a3: 'Attack 3', jump: 'Jump', dash: 'Dash', potion: 'Potion', tonic: 'Tonic', interact: 'Open', slide: 'Slide', pause: 'Pause', full: 'Full screen', stick: 'Joystick' };
+  function editDown(e, el) {
+    e.preventDefault();
+    const id = el.dataset.lay; sel = id;
+    document.querySelectorAll('#touch .tsel').forEach(x => x.classList.remove('tsel')); el.classList.add('tsel');
+    if (C._showSize) C._showSize();
+    const tgt = id === 'stick' ? el.querySelector('.tbase') : el, r = tgt.getBoundingClientRect();
+    const ox = e.clientX - (r.left + r.width / 2), oy = e.clientY - (r.top + r.height / 2), pid = e.pointerId;
+    const mv = ev => {
+      if (ev.pointerId !== pid) return;
+      const L = lay(), x = Math.min(0.97, Math.max(0.03, (ev.clientX - ox) / innerWidth)), y = Math.min(0.97, Math.max(0.03, (ev.clientY - oy) / innerHeight));
+      L.pos[id] = { x, y }; putLay(L); applyLayout();
+    };
+    const up = ev => { if (ev.pointerId !== pid) return; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
 
   /* ---------- touch ---------- */
   function buildTouch() {
     const tc = document.getElementById('touch'); if (!tc || tc.dataset.built) return;
     tc.dataset.built = '1';
-    const b = (a, label, cls, aria) => '<button class="tb ' + (cls || '') + '" data-a="' + a + '" aria-label="' + (aria || a) + '">' + label + '</button>';
+    const b = (a, label, cls, aria) => '<button class="tb ' + (cls || '') + '" data-a="' + a + '" data-lay="' + a + '" aria-label="' + (aria || a) + '">' + label + '</button>';
     tc.innerHTML =
       '<div class="tlook" aria-hidden="true"></div>' +
-      '<div class="tstick" aria-label="Joystick"><div class="tbase"><div class="tknob"></div></div></div>' +
+      '<div class="tstick" data-lay="stick" aria-label="Joystick"><div class="tbase"><div class="tknob"></div></div></div>' +
       '<div class="ttop">' + b('potion', '<i class="tpot"></i>', 'sm', 'Health potion') + b('tonic', '<i class="tpot blue"></i>', 'sm', 'Mana tonic') + b('interact', 'Open', 'sm wide', 'Open or read') +
-      b('slide', 'Slide', 'sm wide only3d', 'Slide') + b('pause', 'II', 'sm', 'Pause') + '<button class="tb sm tfull" data-full="1" aria-label="Full screen">⛶</button></div>' +
+      b('slide', 'Slide', 'sm wide only3d', 'Slide') + b('pause', 'II', 'sm', 'Pause') + '<button class="tb sm tfull" data-full="1" data-lay="full" aria-label="Full screen">⛶</button></div>' +
       '<div class="tact">' + b('a3', '3', 'a3', 'Attack 3') + b('a2', '2', 'a2', 'Attack 2') + b('dash', 'Dash', 'dash', 'Dash') + b('a1', '1', 'a1 big', 'Attack 1') + b('jump', 'Jump', 'jump big', 'Jump') + '</div>';
     // buttons: held while a finger is on them
     const held = new Map();
     tc.addEventListener('pointerdown', e => {
-      const btn = e.target.closest('.tb'); if (!btn) return;
+      const btn = e.target.closest('.tb');
+      if (C.editing) { const el = e.target.closest('[data-lay]'); if (el) editDown(e, el); else { sel = null; document.querySelectorAll('#touch .tsel').forEach(x => x.classList.remove('tsel')); if (C._showSize) C._showSize(); } return; }
+      if (!btn) return;
       e.preventDefault();
       if (btn.dataset.full) { fullScreen(); return; }
       const a = btn.dataset.a; held.set(e.pointerId, { a, btn }); G.input.virtual(a, true); btn.classList.add('on');
       try { btn.releasePointerCapture(e.pointerId); } catch (err) { /* fine */ }
-    });
+    }, true);
     const up = e => { const h = held.get(e.pointerId); if (!h) return; held.delete(e.pointerId); if (![...held.values()].some(o => o.a === h.a)) G.input.virtual(h.a, false); h.btn.classList.remove('on'); };
     tc.addEventListener('pointerup', up); tc.addEventListener('pointercancel', up);
     tc.querySelectorAll('.tb').forEach(bt => bt.addEventListener('pointerleave', up));
-    // the joystick: appears where your thumb lands on the left side
-    const zone = tc.querySelector('.tstick'), base = zone.querySelector('.tbase'), knob = zone.querySelector('.tknob'), R = 46;
+    // the joystick: appears where your thumb lands on its side of the screen
+    const zone = tc.querySelector('.tstick'), base = zone.querySelector('.tbase'), knob = zone.querySelector('.tknob');
     let sid = null, ox = 0, oy = 0; const dirs = { left: false, right: false, up: false, down: false };
     const setDir = (k, on) => { if (dirs[k] !== on) { dirs[k] = on; G.input.virtual(k, on); } };
     zone.addEventListener('pointerdown', e => {
-      if (sid != null) return; e.preventDefault(); sid = e.pointerId; try { zone.setPointerCapture(sid); } catch (err) { /* fine */ }
+      if (C.editing || sid != null) return; e.preventDefault(); sid = e.pointerId; try { zone.setPointerCapture(sid); } catch (err) { /* fine */ }
       const zr = zone.getBoundingClientRect(); ox = e.clientX; oy = e.clientY;
       base.style.left = (ox - zr.left) + 'px'; base.style.top = (oy - zr.top) + 'px'; zone.classList.add('on'); knob.style.transform = '';
     });
     zone.addEventListener('pointermove', e => {
       if (e.pointerId !== sid) return;
+      const R = base.offsetWidth * 0.4;
       let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy);
       if (d > R) { dx *= R / d; dy *= R / d; }
       knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
@@ -13017,17 +13268,19 @@ uniform float uCogB;
     });
     const stickUp = e => {
       if (e.pointerId !== sid) return; sid = null; zone.classList.remove('on'); knob.style.transform = '';
-      base.style.left = base.style.top = ''; for (const k in dirs) setDir(k, false);
+      restBase(base); for (const k in dirs) setDir(k, false);
     };
     zone.addEventListener('pointerup', stickUp); zone.addEventListener('pointercancel', stickUp);
-    // the Last Hour: drag on the right side to look around
+    // the Last Hour: drag on the other side to look around
     const look = tc.querySelector('.tlook'); let lid = null, lx = 0, ly = 0;
-    look.addEventListener('pointerdown', e => { if (lid != null) return; e.preventDefault(); lid = e.pointerId; lx = e.clientX; ly = e.clientY; try { look.setPointerCapture(lid); } catch (err) { /* fine */ } });
+    look.addEventListener('pointerdown', e => { if (C.editing || lid != null) return; e.preventDefault(); lid = e.pointerId; lx = e.clientX; ly = e.clientY; try { look.setPointerCapture(lid); } catch (err) { /* fine */ } });
     look.addEventListener('pointermove', e => { if (e.pointerId !== lid) return; dragX += e.clientX - lx; dragY += e.clientY - ly; lx = e.clientX; ly = e.clientY; });
     const lookUp = e => { if (e.pointerId === lid) lid = null; };
     look.addEventListener('pointerup', lookUp); look.addEventListener('pointercancel', lookUp);
     tc.addEventListener('contextmenu', e => e.preventDefault());
     if (!document.fullscreenEnabled) tc.querySelector('.tfull').remove();
+    window.addEventListener('resize', applyLayout);
+    applyLayout();
   }
   function fullScreen() {
     const de = document.documentElement;
@@ -13043,19 +13296,20 @@ uniform float uCogB;
     b.classList.toggle('touch', s === 'touch'); b.classList.toggle('pad', s === 'controller');
     if (s !== 'controller') document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus'));
     document.querySelectorAll('.ctrl-opt').forEach(el => { const on = el.dataset.c === s; el.classList.toggle('on', on); el.setAttribute('aria-checked', on); });
-    document.querySelectorAll('.ctrl-tbl').forEach(t => { const w = document.createElement('div'); w.innerHTML = C.tableHtml(); t.nextElementSibling && t.nextElementSibling.classList.contains('fine') && t.nextElementSibling.remove(); t.replaceWith(...w.childNodes); });
+    cap = null; refreshSettings(); applyLayout();
   };
   C.init = function () {
     if (!document.getElementById('rotate')) {
       const r = document.createElement('div'); r.id = 'rotate'; r.innerHTML = '<span>Turn your device sideways to play</span>'; document.body.appendChild(r);
     }
+    applyKeys();
     C.apply();
     const loop = now => { try { pollPad(now); } catch (e) { /* a controller that disappears mid-read */ } requestAnimationFrame(loop); };
     requestAnimationFrame(loop);
     // a mouse click anywhere drops the controller's highlight
     window.addEventListener('mousedown', () => document.querySelectorAll('.padfocus').forEach(e => e.classList.remove('padfocus')), true);
   };
-  C._test = { pollPad, move, pick };
+  C._test = { pollPad, move, pick, applyKeys, keys, padB };
 })();
 
 </script>
@@ -13476,7 +13730,7 @@ uniform float uCogB;
       '<section><h3>Save</h3><p class="fine">Your hero is saved in this browser' + (G.cloud ? ' and to your Claude account' : '') + '. To move it to another device, copy the save code there.</p>' +
       '<div class="row"><button class="btn small" data-act="copySave">Copy save code</button><button class="btn small ghost" data-act="showSave">Show save code</button></div>' +
       '<textarea id="saveCode" rows="3" placeholder="Paste a save code here to load it" aria-label="Save code"></textarea><div class="row"><button class="btn small" data-act="loadSave">Load pasted code</button><button class="btn small danger" data-act="reset">Erase everything</button></div></section>' +
-      '<section class="ctrl-sec"><h3>Controls</h3>' + G.controls.pickerHtml() + G.controls.tableHtml() + '</section></div>';
+      '<section class="ctrl-sec"><h3>Controls</h3>' + G.controls.settingsHtml() + '</section></div>';
   };
 
   /* ---------- playing a gate ---------- */
@@ -13495,9 +13749,11 @@ uniform float uCogB;
     U.modal('<h2>Paused</h2><p>Gate ' + (GM.stage + 1) + ' · ' + esc(GM.L.B.name) + '</p><div class="choices">' +
       '<button class="choice" data-m="resume"><b>Resume</b><span>Esc also resumes.</span></button>' +
       '<button class="choice" data-m="keys"><b>Controls</b><span>' + esc(G.controls.summary()) + '</span></button>' +
+      (G.controls.scheme() === 'touch' ? '<button class="choice" data-m="touchEdit"><b>Touch layout</b><span>Drag the buttons and the joystick where you want them, and resize them.</span></button>' : '') +
       '<button class="choice danger" data-m="quit"><b>Leave the gate</b><span>Keep the gold and XP from this run. Progress inside the gate is lost.</span></button></div>', {
       onClick(k) {
         if (k === 'resume' || k === '__esc') { U.closeModal(); G.pauseGame(false); }
+        else if (k === 'touchEdit') { U.closeModal(); G.controls.editLayout(() => U.pauseMenu(true)); }
         else if (k === 'quit') { U.closeModal(); G.quitStage(); G.persist(true); U.toHub('quest'); }
       }
     });
@@ -13606,6 +13862,11 @@ uniform float uCogB;
     switch (d.act) {
       case 'getapp': G.fb.getApp(t); break;
       case 'ctrl': G.controls.set(d.c); break;
+      case 'bind': G.controls.startBind(t); break;
+      case 'bindReset': G.controls.resetBinds(d.kind); break;
+      case 'touchEdit': G.controls.editLayout(); break;
+      case 'touchSwap': G.controls.touchSwap(); break;
+      case 'touchReset': G.controls.touchReset(); break;
       case 'begin': G.setMode(d.mode || 'vigil'); tab = G.freePlay() ? 'quest' : tab; G.music.play('hub'); if (!S().introSeen) { introI = 0; G.music.play('lore'); U.intro(); } else U.hub(); break;
       case 'switchMode': {
         const to = G.freePlay() ? 'vigil' : 'free';
@@ -13651,6 +13912,7 @@ uniform float uCogB;
   }
   function onInput(e) {
     const t = e.target;
+    if (t.dataset && t.dataset.touch) { const o = t.parentNode.querySelector('output'); if (o) o.textContent = t.value + '%'; G.controls.touchSet(t.dataset.touch, t.value / 100); return; }
     if (t.dataset && t.dataset.statn) { // type how many points to put in a stat, like 3000
       if (e.type !== 'change') return;
       const k = t.dataset.statn; pending = pending || {};
